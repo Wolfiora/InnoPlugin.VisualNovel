@@ -43,7 +43,18 @@ public sealed class StageCharacter : StageVisual
     /// </summary>
     [SerializableProperty]
     [Header("Placement", "Named anchors come from the Stage project settings; Custom keeps the Transform position.")]
-    [Tooltip("Left, Center and Right snap the object to the project's anchors. Custom keeps the Transform position.")]
+    [InspectorName("Anchor")]
+    [Range(0, 3)]
+    [Tooltip("0 Custom, 1 Left, 2 Center, 3 Right. Named anchors snap the object to the project's anchors.")]
+    public int anchorIndex
+    {
+        get => (int)anchor;
+        set => anchor = (StageAnchor)Math.Clamp(value, 0, 3);
+    }
+
+    /// <summary>
+    /// Gets or sets the typed value of <see cref="anchorIndex"/>.
+    /// </summary>
     public StageAnchor anchor
     {
         get => m_anchor;

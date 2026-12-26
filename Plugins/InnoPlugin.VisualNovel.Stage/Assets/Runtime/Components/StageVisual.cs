@@ -44,7 +44,17 @@ public abstract class StageVisual : GameBehavior
     /// </summary>
     [SerializableProperty]
     [Tooltip("Color multiplied with the image.")]
-    public Color tint { get; set; } = Color.WHITE;
+    [InspectorName("Tint (RGBA)")]
+    public Vector4 tintRgba { get; set; } = new(1f, 1f, 1f, 1f);
+
+    /// <summary>
+    /// Gets or sets the color multiplied with the image.
+    /// </summary>
+    public Color tint
+    {
+        get => new(tintRgba.x, tintRgba.y, tintRgba.z, tintRgba.w);
+        set => tintRgba = new Vector4(value.r, value.g, value.b, value.a);
+    }
 
     /// <summary>
     /// Gets or sets the opacity from zero (transparent) to one (opaque).

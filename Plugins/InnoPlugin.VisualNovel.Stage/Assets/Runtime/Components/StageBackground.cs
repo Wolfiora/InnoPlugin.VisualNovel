@@ -52,9 +52,19 @@ public sealed class StageBackground : StageVisual
     /// Gets or sets how the image is sized against the reference frame.
     /// </summary>
     [SerializableProperty]
+    [Tooltip("0 Cover, 1 Contain, 2 Stretch, 3 Original. Cover fills the frame, Contain shows the whole image, Stretch ignores aspect, Original keeps pixel size.")]
     [InspectorName("Fit Mode")]
-    [Tooltip("Cover fills the frame, Contain shows the whole image, Stretch ignores aspect, Original keeps pixel size.")]
-    public StageFitMode fitMode { get; set; } = StageFitMode.Cover;
+    [Range(0, 3)]
+    public int fitModeIndex { get; set; }
+
+    /// <summary>
+    /// Gets or sets the typed value of <see cref="fitModeIndex"/>.
+    /// </summary>
+    public StageFitMode fitMode
+    {
+        get => (StageFitMode)Math.Clamp(fitModeIndex, 0, 3);
+        set => fitModeIndex = (int)value;
+    }
 
     /// <summary>
     /// Replaces the background with a transition between the previous and the next image.

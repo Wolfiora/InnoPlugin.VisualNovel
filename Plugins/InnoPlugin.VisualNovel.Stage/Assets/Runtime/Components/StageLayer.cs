@@ -51,7 +51,17 @@ public sealed class StageLayer : GameBehavior
     /// Gets or sets the color multiplied with every visual in the layer.
     /// </summary>
     [SerializableProperty]
-    public Color tint { get; set; } = Color.WHITE;
+    [InspectorName("Tint (RGBA)")]
+    public Vector4 tintRgba { get; set; } = new(1f, 1f, 1f, 1f);
+
+    /// <summary>
+    /// Gets or sets the color multiplied with every visual of the layer.
+    /// </summary>
+    public Color tint
+    {
+        get => new(tintRgba.x, tintRgba.y, tintRgba.z, tintRgba.w);
+        set => tintRgba = new Vector4(value.r, value.g, value.b, value.a);
+    }
 
     /// <summary>
     /// Gets or sets the opacity multiplied with every visual in the layer.

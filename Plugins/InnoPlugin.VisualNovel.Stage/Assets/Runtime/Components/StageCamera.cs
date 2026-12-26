@@ -67,16 +67,36 @@ public sealed class StageCamera : GameBehavior
     /// Gets or sets the color that clears the output before the stage is drawn.
     /// </summary>
     [SerializableProperty]
-    [InspectorName("Background Color")]
-    public Color clearColor { get; set; } = Color.BLACK;
+    [InspectorName("Background Color (RGBA)")]
+    public Vector4 clearRgba { get; set; } = new(0f, 0f, 0f, 1f);
+
+    /// <summary>
+    /// Gets or sets the color that clears the output before the stage is drawn.
+    /// </summary>
+    public Color clearColor
+    {
+        get => new(clearRgba.x, clearRgba.y, clearRgba.z, clearRgba.w);
+        set => clearRgba = new Vector4(value.r, value.g, value.b, value.a);
+    }
 
     /// <summary>
     /// Gets or sets how the reference frame maps onto outputs with a different aspect ratio.
     /// </summary>
     [SerializableProperty]
     [Header("Framing", "The camera frames the project's reference resolution, scaled by Zoom.")]
-    [Tooltip("Contain keeps the whole reference frame visible. Cover fills the output and crops the frame.")]
-    public StageCameraFit fit { get; set; } = StageCameraFit.Contain;
+    [Tooltip("0 Contain, 1 Cover, 2 Fit Height, 3 Fit Width. Contain keeps the whole reference frame visible. Cover fills the output and crops the frame.")]
+    [InspectorName("Fit")]
+    [Range(0, 3)]
+    public int fitIndex { get; set; }
+
+    /// <summary>
+    /// Gets or sets the typed value of <see cref="fitIndex"/>.
+    /// </summary>
+    public StageCameraFit fit
+    {
+        get => (StageCameraFit)Math.Clamp(fitIndex, 0, 3);
+        set => fitIndex = (int)value;
+    }
 
     /// <summary>
     /// Gets or sets the magnification; one shows the reference frame and two shows half of it.

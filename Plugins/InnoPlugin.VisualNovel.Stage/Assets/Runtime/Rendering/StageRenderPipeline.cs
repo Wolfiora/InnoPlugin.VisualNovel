@@ -242,7 +242,7 @@ public sealed class StageRenderPipeline : RenderPipeline
         float top = quad.flipY ? 1f : 0f;
         float bottom = quad.flipY ? 0f : 1f;
         (byte r, byte g, byte b, byte a) = quad.color.ToBytes();
-        uint color = (uint)(r | g << 8 | b << 16 | a << 24);
+        uint color = r | (uint)g << 8 | (uint)b << 16 | (uint)a << 24;
 
         Write(0, quad.bottomLeft, left, bottom);
         Write(1, quad.bottomRight, right, bottom);
