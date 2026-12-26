@@ -247,7 +247,15 @@ public sealed partial class NarrativeStoryEditor
     ) {
         if (statement is null)
         {
-            return content.StartsWith('#') ? ("Note", NarrativeForm.MUTED) : (content.StartsWith("else", StringComparison.Ordinal) ? "Else" : "Text", NarrativeForm.KEYWORD);
+            if (content.StartsWith('#'))
+            {
+                return ("Note", NarrativeForm.MUTED);
+            }
+            if (content.StartsWith("label ", StringComparison.Ordinal))
+            {
+                return ("Label", NarrativeForm.METHOD);
+            }
+            return (content.StartsWith("else", StringComparison.Ordinal) ? "Else" : "Text", NarrativeForm.KEYWORD);
         }
         return statement.kind switch
         {

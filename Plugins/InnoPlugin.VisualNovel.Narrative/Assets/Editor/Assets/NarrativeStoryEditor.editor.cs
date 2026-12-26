@@ -65,12 +65,17 @@ public sealed partial class NarrativeStoryEditor : IAssetCommandProvider
         form.Fill(0, 0, form.width, 54, NarrativeForm.BACKGROUND);
         for (int i = 0; i < TABS.Length; i++)
         {
-            if (form.CanvasButton("tab/" + TABS[i], TABS[i], 4 + i * tab, 4, tab - 4, 24, i == view.tab ? NarrativeForm.ACCENT : NarrativeForm.BORDER))
+            float x = 4 + i * tab;
+            bool active = i == view.tab;
+            form.Fill(x, 4, tab - 4, 24, active ? NarrativeForm.SURFACE : NarrativeForm.BACKGROUND);
+            form.Caption(TABS[i], x + Math.Max(4, (tab - 4 - TABS[i].Length * 6.4f) / 2), 4, tab - 8, 24, active ? NarrativeForm.TEXT : NarrativeForm.MUTED);
+            if (form.Hit("tab/" + TABS[i], x, 2, tab - 4, 28))
             {
                 view.tab = i;
             }
         }
-        form.Fill(4 + view.tab * tab, 29, tab - 4, 2, NarrativeForm.ACCENT);
+        form.Fill(0, 30, form.width, 1, NarrativeForm.BORDER);
+        form.Fill(4 + view.tab * tab, 28, tab - 4, 2, NarrativeForm.ACCENT);
         form.Caption(
             errors + warnings == 0 ? "No problems" : $"{errors} error(s), {warnings} warning(s)",
             6,
