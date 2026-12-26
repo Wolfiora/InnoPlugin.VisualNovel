@@ -133,7 +133,7 @@ Not verified:
 
 ## Limitations
 
-- Dragging a visual in the Scene View does not move it: the script-facing viewport pointer API only reports clicks and selection. Move arrows are drawn; positions are edited in the Inspector or by anchor.
+- The Scene View "Move Stage Visual" tool (tool menu, shown while a visual is selected) drags the image by editing the component `Offset`; each drag is one History step. It does not edit the Transform: the host exposes Scene View drags to plugins only through component tools. Rotate and scale tools are not implemented; use the Inspector.
 - Dropping File Browser assets into the Scene View and snapping are not implemented.
 - `StageCamera.Focus` does not clamp to the background, so a focus near the frame edge can show the clear color.
 - `StageVideo` plays pre-decoded frame sheets only: it does not decode video containers at run time, does not play audio, and a Dissolve transition on it samples the mask across the whole sheet. A looping video keeps `StageSystem.isBusy` true until it is stopped.

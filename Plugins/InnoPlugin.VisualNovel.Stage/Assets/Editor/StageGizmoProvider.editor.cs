@@ -99,12 +99,12 @@ public sealed class StageGizmoProvider : EditorGizmoProvider
         }
         Transform transform = visual.transform;
         DrawRectangle(transform, minimum.x, minimum.y, maximum.x, maximum.y, sink);
-        Vector3 pivot = transform.worldPosition;
+        Vector3 pivot = transform.TransformPoint(new Vector3(visual.offset.x, visual.offset.y, 0f));
         float cross = halfHeight * 2f * PIVOT_CROSS;
         sink.Line(pivot + new Vector3(-cross, -cross, 0f), pivot + new Vector3(cross, cross, 0f));
         sink.Line(pivot + new Vector3(-cross, cross, 0f), pivot + new Vector3(cross, -cross, 0f));
-        DrawArrow(pivot, transform.TransformPoint(Vector3.RIGHT) - pivot, halfHeight * 2f * MOVE_ARROW, sink);
-        DrawArrow(pivot, transform.TransformPoint(Vector3.UP) - pivot, halfHeight * 2f * MOVE_ARROW, sink);
+        DrawArrow(pivot, transform.TransformPoint(Vector3.RIGHT) - transform.worldPosition, halfHeight * 2f * MOVE_ARROW, sink);
+        DrawArrow(pivot, transform.TransformPoint(Vector3.UP) - transform.worldPosition, halfHeight * 2f * MOVE_ARROW, sink);
     }
 
     /// <summary>

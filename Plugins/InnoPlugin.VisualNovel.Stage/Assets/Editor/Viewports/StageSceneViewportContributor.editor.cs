@@ -25,6 +25,8 @@ namespace InnoPlugin.VisualNovel.Stage.Editor;
 )]
 public sealed class StageSceneViewportContributor : EditorViewportContributor
 {
+    internal const string MOVE_TOOL = "stage/move";
+
     private const float FRAME_MARGIN = 1.15f;
 
     private readonly StageRenderer m_renderer = new();
@@ -110,7 +112,8 @@ public sealed class StageSceneViewportContributor : EditorViewportContributor
             )
         )
         {
-            pickRegions = CapturePickRegions(m_latestFrame)
+            pickRegions = CapturePickRegions(m_latestFrame),
+            tools = CaptureTools(context, m_latestFrame)
         };
     }
 
@@ -123,6 +126,45 @@ public sealed class StageSceneViewportContributor : EditorViewportContributor
             return;
         }
         context.Select(m_latestFrame.Pick(context.x, context.y));
+    }
+
+    // The Move tool turns a stroke across the viewport into a displacement in the local space of the selected visual.
+    private static List<EditorViewportControl> CaptureTools(
+        EditorViewportContext context,
+        StageViewFrame frame
+    ) {
+        List<EditorViewportControl> tools = [];
+        GameObject? owner = context.selectedTarget switch
+        {
+            GameObject gameObject when !gameObject.isDestroyed => gameObject,
+            GameBehavior behavior when !behavior.isDestroyed => behavior.gameObject,
+            _ => null
+        };
+        if (owner is null
+            || !owner.TryGetComponent<StageVisual>(out StageVisual? visual)
+            || visual is null
+            || MathF.Abs(Matrix.Determinant(owner.transform.localToWorldMatrix)) < MathHelper.TOLERANCE
+        ) {
+            return tools;
+        }
+        Vector2 origin = frame.ViewportToWorld(0f, 0f);
+        Vector2 horizontal = frame.ViewportToWorld(1f, 0f) - origin;
+        Vector2 vertical = frame.ViewportToWorld(0f, 1f) - origin;
+        Matrix inverse = owner.transform.worldToLocalMatrix;
+        Vector3 localHorizontal = Vector3.TransformNormal(new Vector3(horizontal.x, horizontal.y, 0f), inverse);
+        Vector3 localVertical = Vector3.TransformNormal(new Vector3(vertical.x, vertical.y, 0f), inverse);
+        tools.Add(
+            new EditorViewportControl(
+                MOVE_TOOL,
+                "Move Stage Visual",
+                visual.identity.persistentID,
+                MOVE_TOOL,
+                Vector2.ZERO,
+                new Vector2(localHorizontal.x, localHorizontal.y),
+                new Vector2(localVertical.x, localVertical.y)
+            )
+        );
+        return tools;
     }
 
     private static List<EditorViewportPickRegion> CapturePickRegions(StageViewFrame frame)

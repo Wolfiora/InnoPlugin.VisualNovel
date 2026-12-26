@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using InnoEditor.Assets;
 
+using InnoEngine.Mathematics;
+
 namespace InnoPlugin.VisualNovel.Stage.Editor;
 
 /// <summary>
@@ -74,8 +76,31 @@ public sealed class StageComponentEditor : IElementEditor
             default:
                 throw new ArgumentException("The component has no Stage inspector.", nameof(element));
         }
-        byte[]? replacement = form.changed && !frame.readOnly ? frame.EncodeElement(element) : null;
+        bool moved = element is StageVisual dragged && !frame.readOnly && ApplyGesture(frame.input, dragged);
+        byte[]? replacement = (moved || form.changed) && !frame.readOnly ? frame.EncodeElement(element) : null;
         return new AssetEditorPage(form.items.ToArray(), replacement);
+    }
+
+    // The Scene View Move tool reports the stroke in local stage units; one completed stroke is one History step.
+    private static bool ApplyGesture(
+        AssetEditorInput input,
+        StageVisual visual
+    ) {
+        if (input.control != StageSceneViewportContributor.MOVE_TOOL || input.path.Length < 2)
+        {
+            return false;
+        }
+        float deltaX = input.path[^1].x - input.path[0].x;
+        float deltaY = input.path[^1].y - input.path[0].y;
+        if (!float.IsFinite(deltaX) || !float.IsFinite(deltaY) || (deltaX == 0f && deltaY == 0f))
+        {
+            return false;
+        }
+        visual.offset = new Vector2(
+            MathF.Round((visual.offset.x + deltaX) * 1000f) / 1000f,
+            MathF.Round((visual.offset.y + deltaY) * 1000f) / 1000f
+        );
+        return true;
     }
 
     private static void DrawCamera(
@@ -151,6 +176,9 @@ public sealed class StageComponentEditor : IElementEditor
         StageForm form,
         StageVisual visual
     ) {
+        form.Heading("Placement");
+        form.Vector("Offset", visual.offset, value => visual.offset = value);
+        form.Hint("Offset moves the image from the Transform position. Drag it with the Scene View Move tool.");
         form.Heading("Appearance");
         form.Toggle("Visible", visual.visible, value => visual.visible = value);
         form.Tint("Tint", visual.tint, value => visual.tint = value);

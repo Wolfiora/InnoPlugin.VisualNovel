@@ -40,6 +40,14 @@ public abstract class StageVisual : GameBehavior
     public bool visible { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets the displacement of the image from the Transform position, in local stage units. The Scene View
+    /// Move tool edits this value.
+    /// </summary>
+    [SerializableProperty]
+    [Tooltip("Displacement of the image from the Transform position, in stage units. Drag with the Scene View Move tool.")]
+    public Vector2 offset { get; set; }
+
+    /// <summary>
     /// Gets or sets the color multiplied with the image.
     /// </summary>
     [SerializableProperty]
@@ -338,7 +346,7 @@ public abstract class StageVisual : GameBehavior
         out Vector2 maximum
     ) {
         StageImage image = ResolveImage();
-        minimum = new Vector2(-image.pivot.x * image.size.x, -image.pivot.y * image.size.y);
+        minimum = new Vector2(offset.x - image.pivot.x * image.size.x, offset.y - image.pivot.y * image.size.y);
         maximum = minimum + image.size;
         return image.size.x > 0f && image.size.y > 0f;
     }

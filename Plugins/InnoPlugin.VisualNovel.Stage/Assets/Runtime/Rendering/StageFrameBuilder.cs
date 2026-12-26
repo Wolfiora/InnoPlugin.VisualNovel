@@ -250,7 +250,7 @@ internal static class StageFrameBuilder
         Vector2 size = quad.image.size;
         Vector2 pivot = quad.image.pivot;
         Vector2 scale = visual.presentationScale;
-        Vector2 offset = visual.presentationOffset;
+        Vector2 offset = visual.presentationOffset + visual.offset;
         float left = -pivot.x * size.x * scale.x + offset.x + slide.x;
         float bottom = -pivot.y * size.y * scale.y + offset.y + slide.y;
         float right = left + size.x * scale.x;
