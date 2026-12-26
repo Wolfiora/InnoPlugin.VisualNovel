@@ -157,11 +157,13 @@ public static class UIKitTests
     private static void Focus(PlayTestContext context)
         => context.Input(new EditorRuntimeInput { kind = EditorRuntimeInputKind.FocusAcquire, outputGeneration = context.outputGeneration });
 
+    // An unrendered test preview keeps its HUD surface at one pixel, so the pointer targets that pixel
+    // and the menu is sized to cover it with its first option.
     private static void Pointer(
         PlayTestContext context,
         EditorRuntimeInputKind kind
     ) => context.Input(
-        new EditorRuntimeInput { kind = kind, button = MouseButton.Left, x = 6f, y = 6f, outputGeneration = context.outputGeneration }
+        new EditorRuntimeInput { kind = kind, button = MouseButton.Left, x = 0f, y = 0f, outputGeneration = context.outputGeneration }
     );
 
     private static void Press(
@@ -186,6 +188,7 @@ public sealed class UIKitProbe : GameBehavior
     private IDisposable? m_selected;
     private IDisposable? m_revealed;
     private IDisposable? m_advanced;
+    private IDisposable? m_sounds;
     private int m_frame;
 
     /// <summary>
@@ -249,6 +252,12 @@ public sealed class UIKitProbe : GameBehavior
     public int selections { get; set; }
 
     /// <summary>
+    /// Gets or sets how many UI sound cues were announced.
+    /// </summary>
+    [SerializableProperty]
+    public int sounds { get; set; }
+
+    /// <summary>
     /// Gets or sets the last selected index.
     /// </summary>
     [SerializableProperty]
@@ -279,6 +288,7 @@ public sealed class UIKitProbe : GameBehavior
                     selectedLabel = value.label;
                 }
             );
+            m_sounds = canvas.Listen<UISoundEvent>(_ => sounds++);
             m_revealed = canvas.Listen<UITextRevealedEvent>(_ => revealed++);
             m_advanced = canvas.Listen<UIDialogueAdvanceEvent>(_ => advanced++);
             if (scenario == "dialogue")
@@ -322,5 +332,6 @@ public sealed class UIKitProbe : GameBehavior
         m_selected?.Dispose();
         m_revealed?.Dispose();
         m_advanced?.Dispose();
+        m_sounds?.Dispose();
     }
 }
