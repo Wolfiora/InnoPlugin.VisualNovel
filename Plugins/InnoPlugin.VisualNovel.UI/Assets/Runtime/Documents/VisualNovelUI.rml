@@ -33,14 +33,16 @@ span { display: inline; }
 .f-sans { font-family: "VN Sans"; }
 .f-serif { font-family: "VN Serif"; }
 .pn { pointer-events: none; }
+.hid { visibility: hidden; }
+.line { white-space: nowrap; overflow: hidden; }
 .fx { opacity: 0; pointer-events: none; transition: opacity 0.22s cubic-out; }
 .fx.on { opacity: 1; pointer-events: auto; }
 .hit { transition: background-color border-color color 0.12s cubic-out; }
 .cue { animation: 0.9s cubic-in-out infinite alternate vnui-cue; }
 .spin { animation: 1.1s linear infinite vnui-spin; }
 @keyframes vnui-cue {
-    from { opacity: 1; transform: translateY(0vh); }
-    to { opacity: 0.35; transform: translateY(0.5vh); }
+    from { transform: translateY(-0.3vh); }
+    to { transform: translateY(0.5vh); }
 }
 @keyframes vnui-spin {
     from { transform: rotate(0deg); }

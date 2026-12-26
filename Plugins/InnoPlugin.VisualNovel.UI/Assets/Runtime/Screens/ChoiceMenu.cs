@@ -16,8 +16,8 @@ namespace InnoPlugin.VisualNovel.UI;
 [Icon(IconIDs.UI_DOCUMENT)]
 public sealed class ChoiceMenu : UIElement
 {
-    private const float OPTION_HEIGHT = 84f;
-    private const float OPTION_GAP = 20f;
+    private float m_optionHeight = 84f;
+    private float m_optionSpacing = 20f;
 
     private string[] m_options = ["First choice", "Second choice", "Third choice"];
     private string m_prompt = string.Empty;
@@ -60,6 +60,30 @@ public sealed class ChoiceMenu : UIElement
             m_prompt = value ?? string.Empty;
             Invalidate();
         }
+    }
+
+    /// <summary>
+    /// Gets or sets the height of each choice in reference pixels.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Option Height")]
+    [Range(32, 4000)]
+    public float optionHeight
+    {
+        get => m_optionHeight;
+        set => m_optionHeight = Math.Clamp(value, 32f, 4000f);
+    }
+
+    /// <summary>
+    /// Gets or sets the gap between choices in reference pixels.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Option Spacing")]
+    [Range(0, 400)]
+    public float optionSpacing
+    {
+        get => m_optionSpacing;
+        set => m_optionSpacing = Math.Clamp(value, 0f, 400f);
     }
 
     /// <summary>
@@ -106,7 +130,7 @@ public sealed class ChoiceMenu : UIElement
     ) {
         UITheme theme = context.theme;
         root.style = "overflow:visible;";
-        float total = m_options.Length * OPTION_HEIGHT + Math.Max(0, m_options.Length - 1) * OPTION_GAP;
+        float total = m_options.Length * m_optionHeight + Math.Max(0, m_options.Length - 1) * m_optionSpacing;
         float top = (size.y - total) * 0.5f;
         if (m_prompt.Length > 0)
         {
@@ -129,7 +153,7 @@ public sealed class ChoiceMenu : UIElement
                 context.Button(
                     this,
                     "option:" + index.ToString(CultureInfo.InvariantCulture),
-                    new UIBox(UIAxis.Stretch(), UIAxis.Start(top + index * (OPTION_HEIGHT + OPTION_GAP), OPTION_HEIGHT)),
+                    new UIBox(UIAxis.Stretch(), UIAxis.Start(top + index * (m_optionHeight + m_optionSpacing), m_optionHeight)),
                     m_options[index],
                     size: theme.dialogueSize * 0.92f
                 )

@@ -51,13 +51,14 @@ internal sealed class UIBuildContext
         UITextAlignment alignment = UITextAlignment.Left,
         bool bold = false,
         bool title = false,
-        bool middle = false
+        bool middle = false,
+        bool singleLine = false
     ) => new()
     {
-        classes = "pn " + FontClass(title),
+        classes = "pn " + FontClass(title) + (singleLine ? " line" : string.Empty),
         box = box,
         content = markup,
-        style = TextStyle(size, color, alignment, bold, title, middle ? box.vertical.size : 0f) + "overflow:visible;"
+        style = TextStyle(size, color, alignment, bold, title, middle ? box.vertical.size : 0f) + (singleLine ? string.Empty : "overflow:visible;")
     };
 
     internal UINode Button(
@@ -120,7 +121,10 @@ internal sealed class UIBuildContext
         Color? borderColor = null
     ) {
         float actualRadius = radius < 0f ? theme.cornerRadius : radius;
-        string result = $"background-color:{UIMarkup.Color(fill)};border-radius:{UIMarkup.Length(actualRadius)};";
+        Color top = new(fill.r + (1f - fill.r) * 0.08f, fill.g + (1f - fill.g) * 0.08f, fill.b + (1f - fill.b) * 0.08f, fill.a);
+        string result = fill.a <= 0f
+                        ? $"border-radius:{UIMarkup.Length(actualRadius)};"
+                        : $"decorator:vertical-gradient({UIMarkup.Color(top)} {UIMarkup.Color(fill)});border-radius:{UIMarkup.Length(actualRadius)};";
         if (border && theme.borderWidth > 0f)
         {
             result += $"border:{UIMarkup.Length(theme.borderWidth)} {UIMarkup.Color(borderColor ?? theme.border)};";

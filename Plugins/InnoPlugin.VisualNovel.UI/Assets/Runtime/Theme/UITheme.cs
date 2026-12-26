@@ -19,7 +19,7 @@ public sealed class UITheme : AssetObject
     [SerializableProperty]
     [Header("Colors", "Shared palette applied to every screen.")]
     [InspectorName("Backdrop")]
-    public Color backdrop { get; set; } = new(0.03f, 0.04f, 0.09f, 0.82f);
+    public Color backdrop { get; set; } = new(0.03f, 0.04f, 0.09f, 0.95f);
 
     /// <summary>
     /// Gets or sets the fill color of windows and panels.
@@ -208,7 +208,7 @@ public sealed class UITheme : AssetObject
         var theme = new UITheme();
         if (preset == UIBuiltInTheme.Sakura)
         {
-            theme.backdrop = new Color(0.99f, 0.95f, 0.95f, 0.86f);
+            theme.backdrop = new Color(0.99f, 0.95f, 0.95f, 0.96f);
             theme.surface = new Color(1f, 0.985f, 0.975f, 0.93f);
             theme.control = new Color(1f, 0.93f, 0.935f, 0.96f);
             theme.controlHighlight = new Color(0.93f, 0.42f, 0.55f, 0.98f);

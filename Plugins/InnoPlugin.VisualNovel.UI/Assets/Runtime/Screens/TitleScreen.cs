@@ -105,7 +105,8 @@ public sealed class TitleScreen : UIElement
         if (drawBackdrop)
         {
             root.Add(context.Fill(UIBox.fill, new Color(theme.backdrop.r, theme.backdrop.g, theme.backdrop.b, 1f)));
-            root.Add(context.Fill(new UIBox(UIAxis.Start(0f, 720f), UIAxis.Stretch()), theme.surface));
+            UINode band = root.Add(context.Fill(new UIBox(UIAxis.Start(0f, 900f), UIAxis.Stretch()), theme.surface));
+            band.style = $"decorator:horizontal-gradient({UIMarkup.Color(theme.surface)} {UIMarkup.Color(new Color(theme.surface.r, theme.surface.g, theme.surface.b, 0f))});";
         }
         root.Add(context.Fill(new UIBox(UIAxis.Start(140f, 96f), UIAxis.Start(196f, 6f)), theme.accent, 3f));
         root.Add(
