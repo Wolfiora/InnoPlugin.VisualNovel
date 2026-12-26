@@ -1,6 +1,14 @@
 # Sandbox
 
-本仓库唯一的开发宿主工程。它是普通 InnoEngine 项目，通过 `Plugins/` 安装本仓库构建出的全部 `.iplugin`，用来在 Editor 中联调 Scene View、Game View 与 Play Mode。
+The development host project of this repository and the home of the sample game. It is an ordinary InnoEngine project that installs the suite's `.iplugin` packages through `Plugins/`, and is used to exercise Scene View, Game View and Play Mode in the Editor.
 
-- `Plugins/*.iplugin` 由 `Tools/Build-Plugins.ps1 -Install` 生成，不提交。
-- 场景与测试素材放在 `Assets/`，只服务于开发验证，不随任何插件发布。
+- `Plugins/*.iplugin` is produced by `Tools/build-plugins.sh --install` (or `Tools/Build-Plugins.ps1 -Install`) and is not committed.
+- `Assets/Demo/` is **Paper Stars**, a short branching story with two characters, four backgrounds, three music tracks, an affection variable, two choices and two endings.
+
+## Play the sample
+
+1. Build and install the plugins, then open `Sandbox/` in the InnoEngine Editor.
+2. Open `Assets/Demo/Paper Stars.iscene` and enter Play Mode.
+3. Use the pointer, or Up/Down and Enter, on the title screen and in choices. Enter or a click advances dialogue.
+
+The scene and the story were authored through Editor actions; `Assets/Demo/Paper Stars.vnstory` opens in the story workspace.
