@@ -29,10 +29,13 @@ internal static class UISceneLayout
         }
     }
 
-    internal static (Vector2 center, Vector2 size) Rect(UIElement element)
-    {
-        Vector3 position = element.transform.worldPosition;
-        return (new Vector2(position.x, position.y), element.size);
+    internal static (Vector2 center, Vector2 size) Rect(
+        UICanvas canvas,
+        UIElement element
+    ) {
+        Vector3 origin = canvas.transform.worldPosition;
+        Vector4 rect = canvas.GetReferenceRect(element);
+        return (new Vector2(origin.x + rect.x, origin.y + rect.y), new Vector2(rect.z, rect.w));
     }
 
     private static IEnumerable<Transform> Descendants(Transform parent)

@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using InnoEditor.Assets;
+using InnoEngine.Mathematics;
 
 namespace InnoPlugin.VisualNovel.UI.Editor;
 
@@ -26,6 +28,7 @@ namespace InnoPlugin.VisualNovel.UI.Editor;
 [ElementEditor(typeof(LoadingScreen))]
 public sealed class UIComponentInspector : IElementEditor
 {
+    private const float MINIMUM_SIZE = 8f;
     private static readonly (string label, UIHorizontalAnchor horizontal, UIVerticalAnchor vertical)[] PRESETS =
     [
         ("Custom", default, default),
@@ -51,18 +54,59 @@ public sealed class UIComponentInspector : IElementEditor
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(element);
         var form = new UIForm(frame);
-        bool changed = false;
+        bool changed = element is UIElement dragged && !frame.readOnly && ApplyGesture(frame.input, dragged);
         form.Properties(
             element,
             name => {
                 if (name == nameof(UIElement.horizontalAnchorName) && element is UIElement widget)
                 {
-                    changed = DrawAnchorPreset(form, widget);
+                    changed |= DrawAnchorPreset(form, widget);
                 }
             }
         );
         byte[]? replacement = (changed || form.changed) && !frame.readOnly ? frame.EncodeElement(element) : null;
         return new AssetEditorPage(form.items.ToArray(), replacement);
+    }
+
+    // Scene View tools report the stroke in reference pixels; one completed stroke is one History step.
+    private static bool ApplyGesture(
+        AssetEditorInput input,
+        UIElement widget
+    ) {
+        if (input.path.Length < 2)
+        {
+            return false;
+        }
+        float deltaX = input.path[^1].x - input.path[0].x;
+        float deltaY = input.path[^1].y - input.path[0].y;
+        if (MathF.Abs(deltaX) < 0.5f && MathF.Abs(deltaY) < 0.5f)
+        {
+            return false;
+        }
+        if (input.control == UISceneViewportContributor.MOVE_TOOL)
+        {
+            widget.offset = new Vector2(MathF.Round(widget.offset.x + deltaX), MathF.Round(widget.offset.y + deltaY));
+            return true;
+        }
+        string[] parts = input.control.Split('/');
+        if (parts.Length != 4 || !input.control.StartsWith(UISceneViewportContributor.RESIZE_TOOL + "/", StringComparison.Ordinal)
+            || !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int signX)
+            || !int.TryParse(parts[3], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int signY)
+        ) {
+            return false;
+        }
+        Vector2 size = widget.size;
+        var resized = new Vector2(
+            MathF.Round(MathF.Max(MINIMUM_SIZE, size.x + signX * deltaX)),
+            MathF.Round(MathF.Max(MINIMUM_SIZE, size.y + signY * deltaY))
+        );
+        // The opposite edge stays in place, so the center follows half of the applied change.
+        widget.offset = new Vector2(
+            widget.offset.x + signX * (resized.x - size.x) * 0.5f,
+            widget.offset.y + signY * (resized.y - size.y) * 0.5f
+        );
+        widget.size = resized;
+        return true;
     }
 
     private static bool DrawAnchorPreset(

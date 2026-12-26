@@ -364,7 +364,17 @@ public sealed class UICanvas : GameBehavior
     {
         ArgumentNullException.ThrowIfNull(element);
         Vector3 offset = element.transform.worldPosition - transform.worldPosition;
-        return new Vector4(offset.x, offset.y, element.size.x, element.size.y);
+        float x = offset.x;
+        float y = offset.y;
+        for (Transform? current = element.transform; current is not null && current != transform; current = current.parent)
+        {
+            if (current.gameObject.TryGetComponent(out UIElement? owner) && owner is not null)
+            {
+                x += owner.offset.x;
+                y += owner.offset.y;
+            }
+        }
+        return new Vector4(x, y, element.size.x, element.size.y);
     }
 
     internal bool IsSelfVisible(UIElement element)
@@ -605,7 +615,7 @@ public sealed class UICanvas : GameBehavior
         }
         foreach (UIElement element in m_elements)
         {
-            Vector3 position = element.transform.localPosition;
+            Vector2 position = element.localCenter;
             int layout = HashCode.Combine(position.x, position.y, element.size, element.horizontalAnchor, element.verticalAnchor);
             if (!m_layouts.TryGetValue(element, out int previous) || previous != layout)
             {
@@ -741,7 +751,7 @@ public sealed class UICanvas : GameBehavior
         UIElement element,
         Vector2 parentSize
     ) {
-        Vector3 position = element.transform.localPosition;
+        Vector2 position = element.localCenter;
         Vector2 size = element.size;
         float left = parentSize.x * 0.5f + position.x - size.x * 0.5f;
         float top = parentSize.y * 0.5f - position.y - size.y * 0.5f;

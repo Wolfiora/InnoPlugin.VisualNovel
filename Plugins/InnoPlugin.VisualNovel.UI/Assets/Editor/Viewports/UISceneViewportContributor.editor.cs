@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using InnoEditor.Interactions;
 using InnoEditor.Rendering;
@@ -21,6 +22,8 @@ namespace InnoPlugin.VisualNovel.UI.Editor;
 )]
 public sealed class UISceneViewportContributor : EditorViewportContributor
 {
+    internal const string MOVE_TOOL = "ui/move";
+    internal const string RESIZE_TOOL = "ui/resize";
     private const float FRAME_MARGIN = 1.15f;
     private readonly List<(UIElement element, Vector4 bounds)> m_regions = [];
 
@@ -66,27 +69,37 @@ public sealed class UISceneViewportContributor : EditorViewportContributor
             0f, 0f, 0f, 1f
         );
         List<EditorViewportPickRegion> regions = [];
+        List<EditorViewportControl> tools = [];
         m_regions.Clear();
         foreach (UICanvas canvas in UISceneLayout.Canvases(context.content))
         {
-            // Later siblings draw on top, so they are offered to the picker first.
-            foreach (UIElement element in UISceneLayout.Elements(canvas).Reverse())
+            foreach (UIElement element in UISceneLayout.Elements(canvas))
             {
-                (Vector2 center, Vector2 size) = UISceneLayout.Rect(element);
+                (Vector2 center, Vector2 size) = UISceneLayout.Rect(canvas, element);
                 float left = 0.5f + (center.x - size.x * 0.5f - camera.x) / (2f * halfWidth);
                 float right = 0.5f + (center.x + size.x * 0.5f - camera.x) / (2f * halfWidth);
                 float top = 0.5f - (center.y + size.y * 0.5f - camera.y) / (2f * halfHeight);
                 float bottom = 0.5f - (center.y - size.y * 0.5f - camera.y) / (2f * halfHeight);
                 m_regions.Add((element, new Vector4(left, top, right, bottom)));
-                regions.Add(
-                    new EditorViewportPickRegion(EditorObjectReference.Capture(element.gameObject), left, top, right, bottom)
-                    {
-                        origin = element.transform.localPosition,
-                        horizontal = new Vector3(2f * halfWidth, 0f, 0f),
-                        vertical = new Vector3(0f, -2f * halfHeight, 0f)
-                    }
-                );
+                if (ReferenceEquals(context.selectedTarget, element.gameObject))
+                {
+                    AddTools(tools, element, new Vector4(left, top, right, bottom), halfWidth, halfHeight);
+                }
             }
+        }
+        // The host offers the last matching region first; the smallest rectangle goes last so nested and
+        // full-screen elements stay reachable, and later siblings win ties because they draw on top.
+        foreach ((UIElement element, Vector4 bounds) in m_regions.OrderByDescending(Area))
+        {
+            regions.Add(
+                new EditorViewportPickRegion(
+                    EditorObjectReference.Capture(element.gameObject),
+                    bounds.x,
+                    bounds.y,
+                    bounds.z,
+                    bounds.w
+                )
+            );
         }
         return new EditorViewportContribution(
             UIRenderModel.CreateFrameData(context.presentation.backgroundColor),
@@ -99,7 +112,8 @@ public sealed class UISceneViewportContributor : EditorViewportContributor
             )
         )
         {
-            pickRegions = regions
+            pickRegions = regions,
+            tools = tools
         };
     }
 
@@ -133,6 +147,48 @@ public sealed class UISceneViewportContributor : EditorViewportContributor
         context.Select(best?.gameObject);
     }
 
+    private static float Area((UIElement element, Vector4 bounds) region)
+        => (region.bounds.z - region.bounds.x) * (region.bounds.w - region.bounds.y);
+
+    private static void AddTools(
+        List<EditorViewportControl> tools,
+        UIElement element,
+        Vector4 bounds,
+        float halfWidth,
+        float halfHeight
+    ) {
+        Guid id = element.identity.persistentID;
+        var horizontal = new Vector2(2f * halfWidth, 0f);
+        var vertical = new Vector2(0f, -2f * halfHeight);
+        tools.Add(new EditorViewportControl(MOVE_TOOL, "Move UI Element", id, MOVE_TOOL, Vector2.ZERO, horizontal, vertical));
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                if (x == 0 && y == 0)
+                {
+                    continue;
+                }
+                var handle = new Vector2(
+                    (bounds.x + bounds.z) * 0.5f + x * (bounds.z - bounds.x) * 0.5f,
+                    (bounds.y + bounds.w) * 0.5f - y * (bounds.w - bounds.y) * 0.5f
+                );
+                tools.Add(
+                    new EditorViewportControl(
+                        RESIZE_TOOL,
+                        "Resize UI Element",
+                        id,
+                        RESIZE_TOOL + "/" + x.ToString(CultureInfo.InvariantCulture) + "/" + y.ToString(CultureInfo.InvariantCulture),
+                        Vector2.ZERO,
+                        horizontal,
+                        vertical,
+                        handle
+                    )
+                );
+            }
+        }
+    }
+
     private static void InitializeNavigation(EditorViewportContext context)
     {
         EditorViewportNavigationState navigation = context.navigation;
@@ -162,9 +218,9 @@ public sealed class UISceneViewportContributor : EditorViewportContributor
         {
             return null;
         }
-        if (owner.GetComponent<UIElement>() is { } element)
+        if (owner.GetComponent<UIElement>() is { canvas: { } canvas } element)
         {
-            (Vector2 center, Vector2 size) = UISceneLayout.Rect(element);
+            (Vector2 center, Vector2 size) = UISceneLayout.Rect(canvas, element);
             return new EditorViewportFocusBounds(new Vector3(center.x, center.y, 0f), MathF.Max(32f, MathF.Max(size.x, size.y) * 0.6f));
         }
         return owner.GetComponent<UICanvas>() is not null
