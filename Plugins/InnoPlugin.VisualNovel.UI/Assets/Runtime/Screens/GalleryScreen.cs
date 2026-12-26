@@ -32,11 +32,20 @@ public sealed class GalleryScreen : UIScreen
     public GalleryScreen() : base("Gallery") {}
 
     /// <summary>
-    /// Gets or sets the category tab captions; fewer than two hides the tab bar.
+    /// Gets or sets <see cref="tabs"/> as one line with entries separated by |; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Gallery", "Bind entries at runtime with SetItems().")]
     [InspectorName("Tabs")]
+    public string tabsText
+    {
+        get => string.Join(" | ", tabs);
+        set => tabs = (value ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>
+    /// Gets or sets the category tab captions; fewer than two hides the tab bar.
+    /// </summary>
     public string[] tabs
     {
         get => m_tabs;

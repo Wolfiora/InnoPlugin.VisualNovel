@@ -1,3 +1,4 @@
+using System;
 using InnoEditor.Annotations;
 using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
@@ -44,10 +45,25 @@ public sealed class UILabel : UIElement
     }
 
     /// <summary>
-    /// Gets or sets the theme text role that selects font, size and color.
+    /// Gets or sets <see cref="role"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Role")]
+    public string roleName
+    {
+        get => role.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UITextRole parsed))
+            {
+                role = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the theme text role that selects font, size and color.
+    /// </summary>
     public UITextRole role { get; set; } = UITextRole.Body;
 
     /// <summary>
@@ -59,10 +75,25 @@ public sealed class UILabel : UIElement
     public float fontSize { get; set; }
 
     /// <summary>
-    /// Gets or sets the horizontal alignment.
+    /// Gets or sets <see cref="alignment"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Alignment")]
+    public string alignmentName
+    {
+        get => alignment.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UITextAlignment parsed))
+            {
+                alignment = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the horizontal alignment.
+    /// </summary>
     public UITextAlignment alignment { get; set; } = UITextAlignment.Left;
 
     /// <summary>

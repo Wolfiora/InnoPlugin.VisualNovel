@@ -35,17 +35,47 @@ public abstract class UIElement : GameBehavior
     }
 
     /// <summary>
-    /// Gets or sets the parent edge the element follows horizontally when the aspect ratio changes.
+    /// Gets or sets <see cref="horizontalAnchor"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Horizontal Anchor")]
+    public string horizontalAnchorName
+    {
+        get => horizontalAnchor.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIHorizontalAnchor parsed))
+            {
+                horizontalAnchor = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the parent edge the element follows horizontally when the aspect ratio changes.
+    /// </summary>
     public UIHorizontalAnchor horizontalAnchor { get; set; } = UIHorizontalAnchor.Center;
+
+    /// <summary>
+    /// Gets or sets <see cref="verticalAnchor"/> by name; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Vertical Anchor")]
+    public string verticalAnchorName
+    {
+        get => verticalAnchor.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIVerticalAnchor parsed))
+            {
+                verticalAnchor = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the parent edge the element follows vertically.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Vertical Anchor")]
     public UIVerticalAnchor verticalAnchor { get; set; } = UIVerticalAnchor.Middle;
 
     /// <summary>
@@ -79,6 +109,11 @@ public abstract class UIElement : GameBehavior
     {
         get
         {
+            // Inspector pages edit detached copies, whose property setters still invalidate.
+            if (isDestroyed || !isAttached)
+            {
+                return null;
+            }
             for (Transform? current = transform; current is not null; current = current.parent)
             {
                 if (current.gameObject.TryGetComponent(out UICanvas? found) && found is not null)
@@ -110,6 +145,21 @@ public abstract class UIElement : GameBehavior
                 }
             }
             return true;
+        }
+    }
+
+    private bool isAttached
+    {
+        get
+        {
+            try
+            {
+                return gameObject is not null;
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
         }
     }
 

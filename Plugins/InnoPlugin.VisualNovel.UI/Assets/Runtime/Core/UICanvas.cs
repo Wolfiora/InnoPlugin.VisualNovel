@@ -79,11 +79,26 @@ public sealed class UICanvas : GameBehavior
     }
 
     /// <summary>
-    /// Gets or sets the built-in theme used while no theme asset is assigned.
+    /// Gets or sets <see cref="builtInTheme"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Theme", "Restyles every widget and screen under this canvas at once.")]
     [InspectorName("Built-in Theme")]
+    public string builtInThemeName
+    {
+        get => builtInTheme.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIBuiltInTheme parsed))
+            {
+                builtInTheme = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the built-in theme used while no theme asset is assigned.
+    /// </summary>
     public UIBuiltInTheme builtInTheme
     {
         get => m_builtInTheme;
@@ -148,10 +163,25 @@ public sealed class UICanvas : GameBehavior
     public bool isPresented => m_ui is not null && m_document.isValid;
 
     /// <summary>
-    /// Gets or sets the color drawn behind the UI when no other renderer fills the output.
+    /// Gets or sets <see cref="background"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Background")]
+    public string backgroundHex
+    {
+        get => UIColorCode.Format(background);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                background = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the color drawn behind the UI when no other renderer fills the output.
+    /// </summary>
     public Color background { get; set; } = new(0.02f, 0.02f, 0.04f, 1f);
 
     /// <summary>

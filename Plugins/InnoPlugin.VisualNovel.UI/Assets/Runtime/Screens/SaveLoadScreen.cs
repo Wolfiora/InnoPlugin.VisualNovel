@@ -30,11 +30,26 @@ public sealed class SaveLoadScreen : UIScreen
     public SaveLoadScreen() : base("Save") {}
 
     /// <summary>
-    /// Gets or sets whether slots are written or read; this also selects the default heading.
+    /// Gets or sets <see cref="mode"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Slots", "Bind slot data at runtime with SetSlots().")]
     [InspectorName("Mode")]
+    public string modeName
+    {
+        get => mode.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UISaveLoadMode parsed))
+            {
+                mode = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets whether slots are written or read; this also selects the default heading.
+    /// </summary>
     public UISaveLoadMode mode
     {
         get => m_mode;

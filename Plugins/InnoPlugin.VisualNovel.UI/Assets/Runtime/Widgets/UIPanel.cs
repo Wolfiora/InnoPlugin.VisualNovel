@@ -1,3 +1,4 @@
+using System;
 using InnoEditor.Annotations;
 using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
@@ -21,11 +22,26 @@ public sealed class UIPanel : UIElement
     }
 
     /// <summary>
-    /// Gets or sets which theme color fills the panel.
+    /// Gets or sets <see cref="fill"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Panel", "Theme-driven frame.")]
     [InspectorName("Fill")]
+    public string fillName
+    {
+        get => fill.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIPanelFill parsed))
+            {
+                fill = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets which theme color fills the panel.
+    /// </summary>
     public UIPanelFill fill { get; set; } = UIPanelFill.Surface;
 
     /// <summary>
