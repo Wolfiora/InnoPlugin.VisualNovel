@@ -1,7 +1,7 @@
 # Editor
 
-`InnoPlugin.VisualNovel.Stage` 的编辑器扩展：EditorPanel、EditorModule、EditorViewportContributor、InspectionDrawer、AssetImporter 等。只进入编辑器编译，可以使用 Editor scope 的脚本 API。
+Editor extensions of `InnoPlugin.VisualNovel.Stage`: viewport contributors, the gizmo provider, component and asset editors and project settings pages. They compile only for the Editor.
 
-- 在没有 Editor 程序集定义前，文件名使用 `.editor.cs` 后缀，引擎据此归入插件默认 Editor 程序集。
-- 命名空间以 `InnoPlugin.VisualNovel.Stage.Editor` 开头。
-- Scene View / Game View 由宿主拥有，这里只提供 contributor、gizmo 和面板，不复制视口。
+- Files use the `.editor.cs` suffix so the engine places them in the plugin's default Editor assembly.
+- Namespaces start with `InnoPlugin.VisualNovel.Stage.Editor`.
+- The host owns Scene View and Game View; this folder only contributes to them.
