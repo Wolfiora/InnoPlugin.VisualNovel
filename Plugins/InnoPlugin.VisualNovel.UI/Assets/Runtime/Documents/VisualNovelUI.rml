@@ -1,0 +1,54 @@
+<rml>
+<head>
+<title>Visual Novel UI</title>
+<style>
+@font-face { font-family: "VN Sans"; src: url(Fonts/NotoSans-Regular.ttf); font-weight: normal; font-style: normal; }
+@font-face { font-family: "VN Sans"; src: url(Fonts/NotoSans-Bold.ttf); font-weight: bold; font-style: normal; }
+@font-face { font-family: "VN Sans"; src: url(Fonts/NotoSans-Italic.ttf); font-weight: normal; font-style: italic; }
+@font-face { font-family: "VN Serif"; src: url(Fonts/NotoSerif-Regular.ttf); font-weight: normal; font-style: normal; }
+@font-face { font-family: "VN Serif"; src: url(Fonts/NotoSerif-Bold.ttf); font-weight: bold; font-style: normal; }
+body {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    font-family: "VN Sans";
+    font-size: 2.6vh;
+    color: #ffffff;
+}
+div {
+    display: block;
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+#vnui-root {
+    left: 0px;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+}
+span { display: inline; }
+.f-sans { font-family: "VN Sans"; }
+.f-serif { font-family: "VN Serif"; }
+.pn { pointer-events: none; }
+.fx { opacity: 0; pointer-events: none; transition: opacity 0.22s cubic-out; }
+.fx.on { opacity: 1; pointer-events: auto; }
+.hit { transition: background-color border-color color 0.12s cubic-out; }
+.cue { animation: 0.9s cubic-in-out infinite alternate vnui-cue; }
+.spin { animation: 1.1s linear infinite vnui-spin; }
+@keyframes vnui-cue {
+    from { opacity: 1; transform: translateY(0vh); }
+    to { opacity: 0.35; transform: translateY(0.5vh); }
+}
+@keyframes vnui-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<div id="vnui-root"></div>
+</body>
+</rml>
