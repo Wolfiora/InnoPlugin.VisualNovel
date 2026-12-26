@@ -87,7 +87,6 @@ public sealed class SaveLoadScreen : UIScreen
         UITheme theme = context.theme;
         float width = (UICanvas.REFERENCE_WIDTH - MARGIN * 2f - GAP * (COLUMNS - 1)) / COLUMNS;
         float height = (UICanvas.REFERENCE_HEIGHT - CONTENT_TOP - CONTENT_BOTTOM - GAP * (ROWS - 1)) / ROWS;
-        float thumbnailWidth = (height - 32f) * 16f / 9f * 0.62f;
         for (int slot = 0; slot < COLUMNS * ROWS; slot++)
         {
             int index = m_page * COLUMNS * ROWS + slot;
@@ -106,51 +105,54 @@ public sealed class SaveLoadScreen : UIScreen
                     enabled: !empty || m_mode == UISaveLoadMode.Save
                 )
             );
+            float pictureHeight = height - 138f;
             UINode thumbnail = card.Add(
-                context.Panel(new UIBox(UIAxis.Start(16f, thumbnailWidth), UIAxis.Stretch(16f, 16f)), theme.surface, radius: theme.cornerRadius * 0.6f)
+                context.Panel(new UIBox(UIAxis.Stretch(16f, 16f), UIAxis.Start(16f, pictureHeight)), theme.surface, radius: theme.cornerRadius * 0.6f)
             );
             if (data is not null && context.canvas.HasImage(data.imageKey))
             {
                 thumbnail.content = UIImage.Markup(data.imageKey, Color.WHITE);
             }
-            float left = thumbnailWidth + 36f;
+            float top = pictureHeight + 26f;
             card.Add(
                 context.Text(
-                    new UIBox(UIAxis.Stretch(left, 16f), UIAxis.Start(22f, 44f)),
+                    new UIBox(UIAxis.Start(22f, 120f), UIAxis.Start(top, 34f)),
                     "No. " + (index + 1).ToString("00", CultureInfo.InvariantCulture),
                     theme.controlSize * 0.8f,
                     theme.accent,
-                    bold: true
+                    bold: true,
+                    singleLine: true
                 )
             );
             card.Add(
                 context.Text(
-                    new UIBox(UIAxis.Stretch(left, 16f), UIAxis.Start(70f, height - 150f)),
-                    empty ? "Empty" : UIRichText.Escape(data!.title),
-                    theme.controlSize,
-                    empty ? theme.textMuted : theme.text,
-                    bold: !empty
+                    new UIBox(UIAxis.Stretch(150f, 22f), UIAxis.Start(top, 34f)),
+                    empty ? string.Empty : UIRichText.Escape(data!.date),
+                    theme.controlSize * 0.72f,
+                    theme.textMuted,
+                    UITextAlignment.Right,
+                    singleLine: true
                 )
             );
-            if (!empty)
-            {
-                card.Add(
-                    context.Text(
-                        new UIBox(UIAxis.Stretch(left, 16f), UIAxis.End(54f, 36f)),
-                        UIRichText.Escape(data!.chapter),
-                        theme.controlSize * 0.8f,
-                        theme.textMuted
-                    )
-                );
-                card.Add(
-                    context.Text(
-                        new UIBox(UIAxis.Stretch(left, 16f), UIAxis.End(18f, 36f)),
-                        UIRichText.Escape(data.date),
-                        theme.controlSize * 0.72f,
-                        theme.textMuted
-                    )
-                );
-            }
+            card.Add(
+                context.Text(
+                    new UIBox(UIAxis.Stretch(22f, 22f), UIAxis.Start(top + 34f, 38f)),
+                    empty ? "Empty" : UIRichText.Escape(data!.title),
+                    theme.controlSize * 0.9f,
+                    empty ? theme.textMuted : theme.text,
+                    bold: !empty,
+                    singleLine: true
+                )
+            );
+            card.Add(
+                context.Text(
+                    new UIBox(UIAxis.Stretch(22f, 22f), UIAxis.Start(top + 72f, 32f)),
+                    empty ? string.Empty : UIRichText.Escape(data!.chapter),
+                    theme.controlSize * 0.75f,
+                    theme.textMuted,
+                    singleLine: true
+                )
+            );
         }
         BuildPager(context, root, m_page, pageCount);
     }

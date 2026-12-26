@@ -240,7 +240,7 @@ public sealed class DialogueBox : UIElement
             new UINode
             {
                 id = nodeID + "-cue",
-                classes = m_cueShown ? "fx on" : "fx",
+                classes = m_cueShown ? "pn" : "pn hid",
                 box = new UIBox(UIAxis.End(theme.padding * 0.8f, 22f), UIAxis.End(showQuickMenu ? 70f : 26f, 22f)),
                 style = "overflow:visible;"
             }
@@ -358,7 +358,7 @@ public sealed class DialogueBox : UIElement
         if (cue != m_cueShown)
         {
             m_cueShown = cue;
-            owner?.SetClass(nodeID + "-cue", "on", cue);
+            owner?.SetClass(nodeID + "-cue", "hid", !cue);
         }
     }
 }

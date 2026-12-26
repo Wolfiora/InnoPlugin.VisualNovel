@@ -148,6 +148,18 @@ public sealed class UICanvas : GameBehavior
     public bool isPresented => m_ui is not null && m_document.isValid;
 
     /// <summary>
+    /// Gets or sets the color drawn behind the UI when no other renderer fills the output.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Background")]
+    public Color background { get; set; } = new(0.02f, 0.02f, 0.04f, 1f);
+
+    /// <summary>
+    /// Gets the number of times the document was rebuilt; it grows whenever layout, theme or content changes.
+    /// </summary>
+    public int revision { get; private set; }
+
+    /// <summary>
     /// Subscribes to an event type announced by any element under this canvas.
     /// </summary>
     /// <typeparam name="TEvent">
@@ -489,7 +501,7 @@ public sealed class UICanvas : GameBehavior
                 m_fullDirty = true;
             }
         }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or NotSupportedException)
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             m_documentFailed = true;
             Log.Warn(typeof(UICanvas), "Visual Novel UI runs without presentation: " + exception.Message);
@@ -652,6 +664,7 @@ public sealed class UICanvas : GameBehavior
         }
         m_fullDirty = false;
         m_dirty.Clear();
+        revision++;
         if (m_focused is not null)
         {
             if (m_bindings.TryGetValue(m_focused, out UINode? focused) && focused.owner is { } owner && IsInScope(owner))
