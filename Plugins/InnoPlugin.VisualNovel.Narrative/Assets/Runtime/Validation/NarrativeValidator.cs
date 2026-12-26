@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Checks a compiled story for problems the compiler accepts: undeclared characters, missing assets, unreachable code and unused variables.

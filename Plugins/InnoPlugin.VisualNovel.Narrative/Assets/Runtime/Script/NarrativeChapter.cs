@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Describes one compiled chapter of a story.

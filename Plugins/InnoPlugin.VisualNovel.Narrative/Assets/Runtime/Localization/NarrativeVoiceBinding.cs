@@ -1,4 +1,4 @@
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Binds a voice clip to one line.

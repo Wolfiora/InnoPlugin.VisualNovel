@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Processes displayed text: <c>{variable}</c> interpolation and inline tags such as <c>[color=#ff4060]..[/color]</c>.

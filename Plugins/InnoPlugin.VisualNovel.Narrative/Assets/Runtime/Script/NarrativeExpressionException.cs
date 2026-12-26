@@ -1,6 +1,6 @@
 using System;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Reports an expression that cannot be parsed, with the zero-based offset of the problem.

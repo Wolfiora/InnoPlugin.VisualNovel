@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Edits script text line by line; card views and command-line tools use it so the text stays the single source of truth.
@@ -153,7 +153,7 @@ public static class NarrativeScriptEditing
         Check(lines, line);
         string text = lines[line - 1];
         List<NarrativeToken> tokens = NarrativeLexer.Tokenize(text);
-        if ((uint)token >= (uint)tokens.Count)
+        if ((token < 0 || token >= tokens.Count))
         {
             return string.Join('\n', lines);
         }

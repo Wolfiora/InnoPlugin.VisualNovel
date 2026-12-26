@@ -1,4 +1,4 @@
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Receives the presentation requests of an executor; implemented by the host that owns sprites, audio and UI.

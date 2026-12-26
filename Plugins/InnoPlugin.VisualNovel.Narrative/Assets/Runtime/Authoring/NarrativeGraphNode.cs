@@ -1,4 +1,4 @@
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Describes one node of a narrative graph: a label, or a chapter in the project graph.

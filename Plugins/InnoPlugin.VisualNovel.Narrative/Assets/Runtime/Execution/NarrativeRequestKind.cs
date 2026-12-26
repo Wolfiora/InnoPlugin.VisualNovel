@@ -1,4 +1,4 @@
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Identifies what a presentation request asks the host to do.

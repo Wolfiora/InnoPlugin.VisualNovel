@@ -1,4 +1,4 @@
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Describes one completion proposal for script text.

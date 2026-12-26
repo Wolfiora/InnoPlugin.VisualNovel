@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Describes one parsed script statement; the statement tree is the data shown by both the text and the card view.

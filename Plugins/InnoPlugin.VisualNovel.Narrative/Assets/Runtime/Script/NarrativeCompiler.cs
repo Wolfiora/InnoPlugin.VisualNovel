@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Compiles chapter scripts into a <see cref="NarrativeProgram"/> and reports structured diagnostics.
@@ -597,7 +597,7 @@ public sealed class NarrativeCompiler
         uint hash = 2166136261;
         foreach (char value in text)
         {
-            hash = (hash ^ value) * 16777619;
+            hash = unchecked((hash ^ value) * 16777619);
         }
         return hash.ToString("x8", System.Globalization.CultureInfo.InvariantCulture);
     }

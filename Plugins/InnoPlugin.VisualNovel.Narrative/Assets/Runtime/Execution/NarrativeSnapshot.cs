@@ -1,7 +1,7 @@
 using InnoEngine.Reflection;
 using InnoEngine.Serialization;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Stores a complete execution state for save and load; it serializes through the engine serialization contract.

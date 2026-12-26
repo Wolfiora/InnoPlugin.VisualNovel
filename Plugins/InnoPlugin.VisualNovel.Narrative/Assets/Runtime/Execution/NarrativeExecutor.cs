@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Runs a compiled story headlessly and deterministically, emitting neutral presentation requests.
@@ -226,7 +226,7 @@ public sealed class NarrativeExecutor : INarrativeExpressionContext
         {
             throw new InvalidOperationException("No menu is waiting for a choice.");
         }
-        if ((uint)index >= (uint)pending.choices.Count || !pending.choices[index].isEnabled)
+        if ((index < 0 || index >= pending.choices.Count) || !pending.choices[index].isEnabled)
         {
             throw new ArgumentOutOfRangeException(nameof(index), "The choice does not exist or is disabled.");
         }
@@ -360,11 +360,11 @@ public sealed class NarrativeExecutor : INarrativeExpressionContext
         {
             (minimum, maximum) = (maximum, minimum);
         }
-        ulong value = (ulong)m_random;
+        ulong value = unchecked((ulong)m_random);
         value ^= value << 13;
         value ^= value >> 7;
         value ^= value << 17;
-        m_random = (long)value;
+        m_random = unchecked((long)value);
         return minimum + (int)(value % (ulong)((long)maximum - minimum + 1));
     }
 

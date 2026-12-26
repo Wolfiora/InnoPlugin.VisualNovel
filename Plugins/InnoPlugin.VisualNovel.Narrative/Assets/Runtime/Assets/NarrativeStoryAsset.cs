@@ -3,7 +3,7 @@ using InnoEngine.Assets;
 using InnoEngine.Reflection;
 using InnoEngine.Serialization;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Stores one story: chapter scripts, translation tables and voice bindings. The script text is the single source of truth.

@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace Inno.Plugin.VisualNovel.Narrative;
+namespace InnoPlugin.VisualNovel.Narrative;
 
 /// <summary>
 /// Stores one dynamically typed narrative value used by variables, expressions and command parameters.
