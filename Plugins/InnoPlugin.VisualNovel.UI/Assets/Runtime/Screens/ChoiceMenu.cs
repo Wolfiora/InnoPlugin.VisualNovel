@@ -32,11 +32,20 @@ public sealed class ChoiceMenu : UIElement
     }
 
     /// <summary>
-    /// Gets or sets the choice captions.
+    /// Gets or sets <see cref="options"/> as one line with entries separated by |; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Choices", "Initial content; drive it at runtime with Show().")]
     [InspectorName("Options")]
+    public string optionsText
+    {
+        get => string.Join(" | ", options);
+        set => options = (value ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>
+    /// Gets or sets the choice captions.
+    /// </summary>
     public string[] options
     {
         get => m_options;

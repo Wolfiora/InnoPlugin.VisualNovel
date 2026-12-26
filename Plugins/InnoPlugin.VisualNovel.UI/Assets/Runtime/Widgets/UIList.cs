@@ -30,11 +30,20 @@ public sealed class UIList : UIElement
     }
 
     /// <summary>
-    /// Gets or sets the entry captions.
+    /// Gets or sets <see cref="items"/> as one line with entries separated by |; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("List", "Paged list or grid. Announces UIItemSelectedEvent when an entry is chosen.")]
     [InspectorName("Items")]
+    public string itemsText
+    {
+        get => string.Join(" | ", items);
+        set => items = (value ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>
+    /// Gets or sets the entry captions.
+    /// </summary>
     public string[] items
     {
         get => m_items;

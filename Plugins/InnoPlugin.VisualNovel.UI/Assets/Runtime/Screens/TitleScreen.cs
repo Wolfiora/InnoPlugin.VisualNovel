@@ -76,10 +76,19 @@ public sealed class TitleScreen : UIElement
     }
 
     /// <summary>
-    /// Gets or sets the menu command captions.
+    /// Gets or sets <see cref="items"/> as one line with entries separated by |; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Commands")]
+    public string itemsText
+    {
+        get => string.Join(" | ", items);
+        set => items = (value ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>
+    /// Gets or sets the menu command captions.
+    /// </summary>
     public string[] items
     {
         get => m_items;

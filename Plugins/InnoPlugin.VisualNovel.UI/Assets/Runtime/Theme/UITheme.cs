@@ -1,3 +1,4 @@
+using System;
 using InnoEditor.Annotations;
 using InnoEngine.Assets;
 using InnoEngine.Audio;
@@ -14,82 +15,247 @@ namespace InnoPlugin.VisualNovel.UI;
 public sealed class UITheme : AssetObject
 {
     /// <summary>
-    /// Gets or sets the color of full-screen backdrops behind menus.
+    /// Gets or sets <see cref="backdrop"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Colors", "Shared palette applied to every screen.")]
     [InspectorName("Backdrop")]
+    public string backdropHex
+    {
+        get => UIColorCode.Format(backdrop);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                backdrop = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the color of full-screen backdrops behind menus.
+    /// </summary>
     public Color backdrop { get; set; } = new(0.03f, 0.04f, 0.09f, 0.95f);
+
+    /// <summary>
+    /// Gets or sets <see cref="surface"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Surface")]
+    public string surfaceHex
+    {
+        get => UIColorCode.Format(surface);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                surface = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the fill color of windows and panels.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Surface")]
     public Color surface { get; set; } = new(0.07f, 0.09f, 0.17f, 0.86f);
+
+    /// <summary>
+    /// Gets or sets <see cref="control"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Control")]
+    public string controlHex
+    {
+        get => UIColorCode.Format(control);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                control = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the fill color of raised controls such as buttons and slots.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Control")]
     public Color control { get; set; } = new(0.13f, 0.16f, 0.28f, 0.92f);
+
+    /// <summary>
+    /// Gets or sets <see cref="controlHighlight"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Control Highlight")]
+    public string controlHighlightHex
+    {
+        get => UIColorCode.Format(controlHighlight);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                controlHighlight = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the fill color of hovered or focused controls.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Control Highlight")]
     public Color controlHighlight { get; set; } = new(0.36f, 0.56f, 0.98f, 0.96f);
+
+    /// <summary>
+    /// Gets or sets <see cref="border"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Border")]
+    public string borderHex
+    {
+        get => UIColorCode.Format(border);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                border = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the border color of windows and controls.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Border")]
     public Color border { get; set; } = new(0.55f, 0.68f, 1f, 0.38f);
+
+    /// <summary>
+    /// Gets or sets <see cref="accent"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Accent")]
+    public string accentHex
+    {
+        get => UIColorCode.Format(accent);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                accent = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the accent color used by name plates, indicators and progress fills.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Accent")]
     public Color accent { get; set; } = new(0.49f, 0.72f, 1f, 1f);
+
+    /// <summary>
+    /// Gets or sets <see cref="text"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Text")]
+    public string textHex
+    {
+        get => UIColorCode.Format(text);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                text = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the main text color.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Text")]
     public Color text { get; set; } = new(0.94f, 0.96f, 1f, 1f);
+
+    /// <summary>
+    /// Gets or sets <see cref="textMuted"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Muted Text")]
+    public string textMutedHex
+    {
+        get => UIColorCode.Format(textMuted);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                textMuted = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the secondary text color.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Muted Text")]
     public Color textMuted { get; set; } = new(0.66f, 0.72f, 0.86f, 1f);
+
+    /// <summary>
+    /// Gets or sets <see cref="textOnHighlight"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Highlight Text")]
+    public string textOnHighlightHex
+    {
+        get => UIColorCode.Format(textOnHighlight);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                textOnHighlight = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the text color drawn on highlighted controls.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Highlight Text")]
     public Color textOnHighlight { get; set; } = new(1f, 1f, 1f, 1f);
 
     /// <summary>
-    /// Gets or sets the typeface used by body text.
+    /// Gets or sets <see cref="bodyFont"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Typography", "Font families and sizes in reference pixels at 1080p.")]
     [InspectorName("Body Font")]
+    public string bodyFontName
+    {
+        get => bodyFont.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIFontFamily parsed))
+            {
+                bodyFont = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the typeface used by body text.
+    /// </summary>
     public UIFontFamily bodyFont { get; set; } = UIFontFamily.Sans;
+
+    /// <summary>
+    /// Gets or sets <see cref="titleFont"/> by name; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Title Font")]
+    public string titleFontName
+    {
+        get => titleFont.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIFontFamily parsed))
+            {
+                titleFont = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the typeface used by titles and name plates.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Title Font")]
     public UIFontFamily titleFont { get; set; } = UIFontFamily.Sans;
 
     /// <summary>

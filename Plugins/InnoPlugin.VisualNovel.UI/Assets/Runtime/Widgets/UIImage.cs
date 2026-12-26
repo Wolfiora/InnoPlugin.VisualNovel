@@ -1,3 +1,4 @@
+using System;
 using InnoEditor.Annotations;
 using InnoEngine.Mathematics;
 using InnoEngine.Reflection;
@@ -39,10 +40,25 @@ public sealed class UIImage : UIElement
     }
 
     /// <summary>
-    /// Gets or sets the color multiplied with the image.
+    /// Gets or sets <see cref="tint"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Tint")]
+    public string tintHex
+    {
+        get => UIColorCode.Format(tint);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                tint = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the color multiplied with the image.
+    /// </summary>
     public Color tint { get; set; } = Color.WHITE;
 
     /// <summary>

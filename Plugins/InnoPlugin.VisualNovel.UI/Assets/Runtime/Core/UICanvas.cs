@@ -79,11 +79,26 @@ public sealed class UICanvas : GameBehavior
     }
 
     /// <summary>
-    /// Gets or sets the built-in theme used while no theme asset is assigned.
+    /// Gets or sets <see cref="builtInTheme"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [Header("Theme", "Restyles every widget and screen under this canvas at once.")]
     [InspectorName("Built-in Theme")]
+    public string builtInThemeName
+    {
+        get => builtInTheme.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIBuiltInTheme parsed))
+            {
+                builtInTheme = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the built-in theme used while no theme asset is assigned.
+    /// </summary>
     public UIBuiltInTheme builtInTheme
     {
         get => m_builtInTheme;
@@ -148,10 +163,25 @@ public sealed class UICanvas : GameBehavior
     public bool isPresented => m_ui is not null && m_document.isValid;
 
     /// <summary>
-    /// Gets or sets the color drawn behind the UI when no other renderer fills the output.
+    /// Gets or sets <see cref="background"/> in #RRGGBBAA notation; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Background")]
+    public string backgroundHex
+    {
+        get => UIColorCode.Format(background);
+        set
+        {
+            if (UIColorCode.TryParse(value, out Color parsed))
+            {
+                background = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the color drawn behind the UI when no other renderer fills the output.
+    /// </summary>
     public Color background { get; set; } = new(0.02f, 0.02f, 0.04f, 1f);
 
     /// <summary>
@@ -346,7 +376,17 @@ public sealed class UICanvas : GameBehavior
     {
         ArgumentNullException.ThrowIfNull(element);
         Vector3 offset = element.transform.worldPosition - transform.worldPosition;
-        return new Vector4(offset.x, offset.y, element.size.x, element.size.y);
+        float x = offset.x;
+        float y = offset.y;
+        for (Transform? current = element.transform; current is not null && current != transform; current = current.parent)
+        {
+            if (current.gameObject.TryGetComponent(out UIElement? owner) && owner is not null)
+            {
+                x += owner.offset.x;
+                y += owner.offset.y;
+            }
+        }
+        return new Vector4(x, y, element.size.x, element.size.y);
     }
 
     internal bool IsSelfVisible(UIElement element)
@@ -587,7 +627,7 @@ public sealed class UICanvas : GameBehavior
         }
         foreach (UIElement element in m_elements)
         {
-            Vector3 position = element.transform.localPosition;
+            Vector2 position = element.localCenter;
             int layout = HashCode.Combine(position.x, position.y, element.size, element.horizontalAnchor, element.verticalAnchor);
             if (!m_layouts.TryGetValue(element, out int previous) || previous != layout)
             {
@@ -723,7 +763,7 @@ public sealed class UICanvas : GameBehavior
         UIElement element,
         Vector2 parentSize
     ) {
-        Vector3 position = element.transform.localPosition;
+        Vector2 position = element.localCenter;
         Vector2 size = element.size;
         float left = parentSize.x * 0.5f + position.x - size.x * 0.5f;
         float top = parentSize.y * 0.5f - position.y - size.y * 0.5f;

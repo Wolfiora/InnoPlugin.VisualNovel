@@ -13,6 +13,7 @@ namespace InnoPlugin.VisualNovel.UI.Editor;
 public sealed class UIGizmoProvider : EditorGizmoProvider
 {
     private const float CORNER = 28f;
+    private const float MOVE_ARROW = 96f;
     private const float SAFE_INSET = 0.05f;
 
     /// <inheritdoc/>
@@ -31,7 +32,7 @@ public sealed class UIGizmoProvider : EditorGizmoProvider
             Corners(sink, center, frame * (1f - SAFE_INSET * 2f), CORNER * 2f);
             foreach (UIElement element in UISceneLayout.Elements(canvas))
             {
-                (Vector2 position, Vector2 size) = UISceneLayout.Rect(element);
+                (Vector2 position, Vector2 size) = UISceneLayout.Rect(canvas, element);
                 GameObject owner = element.gameObject;
                 if (owner.identity.runtimeIdentity != context.selected)
                 {
@@ -48,6 +49,8 @@ public sealed class UIGizmoProvider : EditorGizmoProvider
                 Box(sink, position, size);
                 Box(sink, position, size + new Vector2(8f, 8f));
                 Handles(sink, position, size);
+                Arrow(sink, position.x, position.y, position.x + MOVE_ARROW, position.y);
+                Arrow(sink, position.x, position.y, position.x, position.y + MOVE_ARROW);
                 AnchorGuides(sink, element, position, size, center, frame);
             }
         }

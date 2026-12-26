@@ -12,13 +12,14 @@ namespace InnoPlugin.VisualNovel.UI;
 /// Base component of every widget and preset screen placed under a <see cref="UICanvas"/>.
 /// </summary>
 /// <remarks>
-/// The Transform position is the center of the element relative to the center of its parent, in reference pixels
-/// with Y pointing up. The reference layout is 1920 x 1080; anchors decide which parent edge the element follows
+/// The Transform position plus <see cref="offset"/> is the center of the element relative to the center of its
+/// parent, in reference pixels with Y pointing up. The Scene View move and resize tools edit the offset and size. The reference layout is 1920 x 1080; anchors decide which parent edge the element follows
 /// on other aspect ratios.
 /// </remarks>
 public abstract class UIElement : GameBehavior
 {
     private Vector2 m_size = new(400f, 120f);
+    private Vector2 m_offset;
     private bool m_visible = true;
     private string m_visibleWhen = string.Empty;
 
@@ -26,7 +27,7 @@ public abstract class UIElement : GameBehavior
     /// Gets or sets the element size in reference pixels.
     /// </summary>
     [SerializableProperty]
-    [Header("Layout", "Size and anchoring in 1920 x 1080 reference pixels. Move the element with the Transform.")]
+    [Header("Layout", "Size and anchoring in 1920 x 1080 reference pixels. Drag the element with the Scene View tools.")]
     [InspectorName("Size")]
     public Vector2 size
     {
@@ -35,17 +36,78 @@ public abstract class UIElement : GameBehavior
     }
 
     /// <summary>
-    /// Gets or sets the parent edge the element follows horizontally when the aspect ratio changes.
+    /// Gets or sets the element offset from its Transform position, in reference pixels with Y pointing up.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Offset")]
+    public Vector2 offset
+    {
+        get => m_offset;
+        set
+        {
+            if (m_offset == value)
+            {
+                return;
+            }
+            m_offset = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// Gets the element center relative to the center of its parent, in reference pixels with Y pointing up.
+    /// </summary>
+    public Vector2 localCenter
+    {
+        get
+        {
+            Vector3 position = transform.localPosition;
+            return new Vector2(position.x + m_offset.x, position.y + m_offset.y);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets <see cref="horizontalAnchor"/> by name; this is the serialized form the Editor command line can edit.
     /// </summary>
     [SerializableProperty]
     [InspectorName("Horizontal Anchor")]
+    public string horizontalAnchorName
+    {
+        get => horizontalAnchor.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIHorizontalAnchor parsed))
+            {
+                horizontalAnchor = parsed;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the parent edge the element follows horizontally when the aspect ratio changes.
+    /// </summary>
     public UIHorizontalAnchor horizontalAnchor { get; set; } = UIHorizontalAnchor.Center;
+
+    /// <summary>
+    /// Gets or sets <see cref="verticalAnchor"/> by name; this is the serialized form the Editor command line can edit.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Vertical Anchor")]
+    public string verticalAnchorName
+    {
+        get => verticalAnchor.ToString();
+        set
+        {
+            if (Enum.TryParse(value, true, out UIVerticalAnchor parsed))
+            {
+                verticalAnchor = parsed;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets the parent edge the element follows vertically.
     /// </summary>
-    [SerializableProperty]
-    [InspectorName("Vertical Anchor")]
     public UIVerticalAnchor verticalAnchor { get; set; } = UIVerticalAnchor.Middle;
 
     /// <summary>
@@ -79,6 +141,11 @@ public abstract class UIElement : GameBehavior
     {
         get
         {
+            // Inspector pages edit detached copies, whose property setters still invalidate.
+            if (isDestroyed || !isAttached)
+            {
+                return null;
+            }
             for (Transform? current = transform; current is not null; current = current.parent)
             {
                 if (current.gameObject.TryGetComponent(out UICanvas? found) && found is not null)
@@ -110,6 +177,21 @@ public abstract class UIElement : GameBehavior
                 }
             }
             return true;
+        }
+    }
+
+    private bool isAttached
+    {
+        get
+        {
+            try
+            {
+                return gameObject is not null;
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
         }
     }
 
