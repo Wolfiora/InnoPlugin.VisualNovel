@@ -11,7 +11,21 @@ internal sealed class StageOperationQueue
     private readonly List<StageOperation> m_operations = [];
     private readonly List<StageOperation> m_scratch = [];
 
-    internal bool isIdle => m_operations.Count == 0;
+    internal bool isIdle
+    {
+        get
+        {
+            // An operation skipped or cancelled through its own handle stays listed until the next advance.
+            foreach (StageOperation operation in m_operations)
+            {
+                if (operation.isRunning)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
 
     internal StageOperation Start(
         float duration,

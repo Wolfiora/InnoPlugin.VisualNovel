@@ -12,6 +12,7 @@ namespace InnoPlugin.VisualNovel.Stage.Editor;
 [ElementEditor(typeof(StageBackground))]
 [ElementEditor(typeof(StageSprite))]
 [ElementEditor(typeof(StageCharacter))]
+[ElementEditor(typeof(StageVideo))]
 public sealed class StageComponentEditor : IElementEditor
 {
     /// <inheritdoc/>
@@ -50,6 +51,25 @@ public sealed class StageComponentEditor : IElementEditor
             case StageCharacter character:
                 DrawCharacter(form, character);
                 DrawAppearance(form, character);
+                break;
+            case StageVideo video:
+                form.Heading("Frame Sheet");
+                form.Texture("Sheet", video.sheet, value => video.sheet = value);
+                form.Integer("Columns", video.columns, value => video.columns = value);
+                form.Integer("Rows", video.rows, value => video.rows = value);
+                form.Integer("Frame Count", video.frameCount, value => video.frameCount = value);
+                form.Hint(
+                    video.sheet is null
+                    ? "Assign a frame sheet extracted from a video file. Frames run left to right, then top to bottom."
+                    : $"Plays {video.totalFrames} frames in {video.duration:0.##} seconds. Frame Count 0 plays every cell."
+                );
+                form.Heading("Playback");
+                form.Float("Frame Rate", video.frameRate, value => video.frameRate = value, 1f, 120f);
+                form.Choice("Fit Mode", video.fitMode, value => video.fitMode = value);
+                form.Toggle("Loop", video.loop, value => video.loop = value);
+                form.Toggle("Play On Start", video.playOnStart, value => video.playOnStart = value);
+                form.Toggle("Hide When Finished", video.hideWhenFinished, value => video.hideWhenFinished = value);
+                DrawAppearance(form, video);
                 break;
             default:
                 throw new ArgumentException("The component has no Stage inspector.", nameof(element));

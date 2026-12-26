@@ -15,6 +15,13 @@ internal readonly record struct StageImage(
 ) {
     internal static StageImage empty => default;
 
+    /// <summary>
+    /// Gets the sampled region as (left, top, right, bottom) in texture coordinates; all zero samples the whole texture.
+    /// </summary>
+    internal Vector4 region { get; init; }
+
+    internal bool hasRegion => region.z > region.x && region.w > region.y;
+
     internal bool hasTexture => texture is { isMissing: false } || dynamicTexture is { isReady: true };
 
     internal bool isDrawable => hasTexture && size.x > 0f && size.y > 0f;
@@ -23,7 +30,8 @@ internal readonly record struct StageImage(
         => MathF.Abs(size.x - other.size.x) < 0.0001f
            && MathF.Abs(size.y - other.size.y) < 0.0001f
            && MathF.Abs(pivot.x - other.pivot.x) < 0.0001f
-           && MathF.Abs(pivot.y - other.pivot.y) < 0.0001f;
+           && MathF.Abs(pivot.y - other.pivot.y) < 0.0001f
+           && region == other.region;
 }
 
 /// <summary>

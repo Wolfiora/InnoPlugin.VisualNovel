@@ -294,7 +294,16 @@ public abstract class StageVisual : GameBehavior
     /// <summary>
     /// Stops running operations when the visual is disabled.
     /// </summary>
-    protected override void OnDisable() => m_operations.SkipAll();
+    protected override void OnDisable()
+    {
+        // A destroyed or detached object can no longer take the end state, so its operations are only released.
+        if (!gameObject.isRuntimeValid)
+        {
+            m_operations.CancelAll();
+            return;
+        }
+        m_operations.SkipAll();
+    }
 
     internal StageOperationQueue operations => m_operations;
 

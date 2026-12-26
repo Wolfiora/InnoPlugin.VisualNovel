@@ -17,6 +17,7 @@ public sealed class StageGizmoProvider : EditorGizmoProvider
     private const float SAFE_AREA = 0.9f;
     private const float ANCHOR_TICK = 0.03f;
     private const float PIVOT_CROSS = 0.012f;
+    private const float MOVE_ARROW = 0.11f;
 
     /// <inheritdoc/>
     public override void Collect(
@@ -102,6 +103,32 @@ public sealed class StageGizmoProvider : EditorGizmoProvider
         float cross = halfHeight * 2f * PIVOT_CROSS;
         sink.Line(pivot + new Vector3(-cross, -cross, 0f), pivot + new Vector3(cross, cross, 0f));
         sink.Line(pivot + new Vector3(-cross, cross, 0f), pivot + new Vector3(cross, -cross, 0f));
+        DrawArrow(pivot, transform.TransformPoint(Vector3.RIGHT) - pivot, halfHeight * 2f * MOVE_ARROW, sink);
+        DrawArrow(pivot, transform.TransformPoint(Vector3.UP) - pivot, halfHeight * 2f * MOVE_ARROW, sink);
+    }
+
+    /// <summary>
+    /// Draws one move-handle arrow from the pivot along a local axis of the selected image.
+    /// </summary>
+    private static void DrawArrow(
+        Vector3 origin,
+        Vector3 direction,
+        float length,
+        IEditorGizmoSink sink
+    ) {
+        float magnitude = MathF.Sqrt(direction.x * direction.x + direction.y * direction.y);
+        if (!(magnitude > 0.0001f))
+        {
+            return;
+        }
+        var axis = new Vector3(direction.x / magnitude, direction.y / magnitude, 0f);
+        var side = new Vector3(-axis.y, axis.x, 0f);
+        Vector3 tip = origin + axis * length;
+        float head = length * 0.22f;
+        sink.Line(origin, tip);
+        sink.Line(tip, tip - axis * head + side * (head * 0.5f));
+        sink.Line(tip, tip - axis * head - side * (head * 0.5f));
+        sink.Line(tip - axis * head + side * (head * 0.5f), tip - axis * head - side * (head * 0.5f));
     }
 
     private static void DrawRectangle(

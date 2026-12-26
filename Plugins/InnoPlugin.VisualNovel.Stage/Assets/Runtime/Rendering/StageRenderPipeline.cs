@@ -237,10 +237,20 @@ public sealed class StageRenderPipeline : RenderPipeline
     private static byte[] Encode(StageQuad quad)
     {
         var bytes = new byte[VERTEX_STRIDE * VERTICES_PER_QUAD];
-        float left = quad.flipX ? 1f : 0f;
-        float right = quad.flipX ? 0f : 1f;
-        float top = quad.flipY ? 1f : 0f;
-        float bottom = quad.flipY ? 0f : 1f;
+        Vector4 region = quad.image.hasRegion ? quad.image.region : new Vector4(0f, 0f, 1f, 1f);
+        float left = quad.flipX ? region.z : region.x;
+        float right = quad.flipX ? region.x : region.z;
+        float top = quad.flipY ? region.w : region.y;
+        float bottom = quad.flipY ? region.y : region.w;
+
+        // The shader evaluates a wipe in texture coordinates, so a sub-region rescales the wipe line to its own extent.
+        float spanX = region.z - region.x;
+        float spanY = region.w - region.y;
+        var wipe = new Vector3(
+            quad.wipe.x / spanX,
+            quad.wipe.y / spanY,
+            quad.wipe.z - quad.wipe.x * region.x / spanX - quad.wipe.y * region.y / spanY
+        );
         (byte r, byte g, byte b, byte a) = quad.color.ToBytes();
         uint color = r | (uint)g << 8 | (uint)b << 16 | (uint)a << 24;
 
@@ -269,9 +279,9 @@ public sealed class StageRenderPipeline : RenderPipeline
             BinaryPrimitives.WriteSingleLittleEndian(target[28..], quad.softness);
             BinaryPrimitives.WriteSingleLittleEndian(target[32..], quad.crossFade);
             BinaryPrimitives.WriteSingleLittleEndian(target[36..], (float)quad.coverageMode);
-            BinaryPrimitives.WriteSingleLittleEndian(target[40..], quad.wipe.x);
-            BinaryPrimitives.WriteSingleLittleEndian(target[44..], quad.wipe.y);
-            BinaryPrimitives.WriteSingleLittleEndian(target[48..], quad.wipe.z);
+            BinaryPrimitives.WriteSingleLittleEndian(target[40..], wipe.x);
+            BinaryPrimitives.WriteSingleLittleEndian(target[44..], wipe.y);
+            BinaryPrimitives.WriteSingleLittleEndian(target[48..], wipe.z);
             BinaryPrimitives.WriteSingleLittleEndian(target[52..], 0f);
         }
     }
