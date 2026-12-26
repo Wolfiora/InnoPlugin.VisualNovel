@@ -96,6 +96,17 @@ public sealed class ChoiceMenu : UIElement
     }
 
     /// <summary>
+    /// Gets or sets whether the pointer still reaches controls outside the menu while it is open, such as
+    /// the quick menu of a dialogue box; keyboard input always stays with the choices.
+    /// </summary>
+    [SerializableProperty]
+    [InspectorName("Share Pointer")]
+    [Tooltip("Lets the pointer use controls outside the menu, such as Save and Load, while a choice is pending.")]
+    public bool sharePointer { get; set; }
+
+    internal override bool sharesPointer => sharePointer;
+
+    /// <summary>
     /// Shows the menu with new choices and captures input until one is chosen.
     /// </summary>
     /// <param name="options">
@@ -143,6 +154,14 @@ public sealed class ChoiceMenu : UIElement
         float top = (size.y - total) * 0.5f;
         if (m_prompt.Length > 0)
         {
+            // The plate keeps the question readable over bright artwork.
+            root.Add(
+                context.Panel(
+                    new UIBox(UIAxis.Stretch(), UIAxis.Start(top - 90f, 64f)),
+                    new Color(theme.backdrop.r, theme.backdrop.g, theme.backdrop.b, 0.6f),
+                    border: false
+                )
+            );
             root.Add(
                 context.Text(
                     new UIBox(UIAxis.Stretch(), UIAxis.Start(top - 90f, 64f)),

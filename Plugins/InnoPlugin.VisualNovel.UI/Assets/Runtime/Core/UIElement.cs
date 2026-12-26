@@ -226,6 +226,9 @@ public abstract class UIElement : GameBehavior
 
     internal virtual bool OnKey(KeyCode key) => false;
 
+    // A screen on top of the modal stack that still lets the pointer reach elements outside it.
+    internal virtual bool sharesPointer => false;
+
     internal virtual void Tick(float deltaTime) {}
 
     internal void Announce(Event value) => canvas?.Announce(value);

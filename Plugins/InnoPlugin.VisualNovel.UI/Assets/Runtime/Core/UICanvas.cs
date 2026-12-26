@@ -801,14 +801,16 @@ public sealed class UICanvas : GameBehavior
         }
     }
 
-    private bool IsInScope(UIElement element)
-    {
+    private bool IsInScope(
+        UIElement element,
+        bool pointer = false
+    ) {
         if (!element.isShown)
         {
             return false;
         }
         UIElement? top = topScreen;
-        if (top is null)
+        if (top is null || (pointer && top.sharesPointer))
         {
             return true;
         }
@@ -824,7 +826,7 @@ public sealed class UICanvas : GameBehavior
 
     private void HandlePointer(UIEvent uiEvent)
     {
-        if (!m_bindings.TryGetValue(uiEvent.targetID, out UINode? node) || node.owner is not { } owner || !IsInScope(owner))
+        if (!m_bindings.TryGetValue(uiEvent.targetID, out UINode? node) || node.owner is not { } owner || !IsInScope(owner, pointer: true))
         {
             return;
         }

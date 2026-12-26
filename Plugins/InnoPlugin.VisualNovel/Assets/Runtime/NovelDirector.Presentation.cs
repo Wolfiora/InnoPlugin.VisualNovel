@@ -130,6 +130,11 @@ public sealed partial class NovelDirector : INarrativePresenter
                 stage.SkipAll();
                 stage.HideAllCharacters(StageTransition.none);
                 m_audio.StopAll();
+                _ = stage.camera?.ResetView(0f);
+                foreach (NarrativeStageEntry entry in executor.stage)
+                {
+                    Replay(stage, entry);
+                }
                 break;
             case NarrativeRequestKind.Scene:
                 stage.HideAllCharacters(ResolveTransition(request, StageTransition.none));
@@ -173,6 +178,32 @@ public sealed partial class NovelDirector : INarrativePresenter
             case NarrativeRequestKind.End:
                 m_restoring = false;
                 Finish();
+                break;
+        }
+    }
+
+    // The executor keeps what is on stage as data; a restore rebuilds the picture from it without transitions.
+    private void Replay(
+        StageSystem stage,
+        NarrativeStageEntry entry
+    ) {
+        var request = new NarrativeRequest
+        {
+            kind = entry.kind,
+            target = entry.target ?? string.Empty,
+            variant = entry.variant ?? string.Empty,
+            parameters = (entry.parameters ?? []).ToDictionary(static value => value.name, static value => value.value)
+        };
+        switch (entry.kind)
+        {
+            case NarrativeRequestKind.Scene:
+                _ = stage.SetBackground(FindBackground(request.target), StageTransition.none);
+                break;
+            case NarrativeRequestKind.Show:
+                Show(stage, request);
+                break;
+            case NarrativeRequestKind.PlayAudio:
+                PlayAudio(request);
                 break;
         }
     }

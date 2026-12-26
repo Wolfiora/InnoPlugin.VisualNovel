@@ -64,6 +64,7 @@ public sealed partial class NovelDirector
         m_canvas.drawBackground = false;
         m_dialogue = Require<DialogueBox>("Dialogue Box", new Vector2(0f, DIALOGUE_MARGIN - UICanvas.REFERENCE_HEIGHT * 0.5f + 160f));
         m_choices = Require<ChoiceMenu>("Choice Menu", new Vector2(0f, CHOICE_LIFT));
+        m_choices.sharePointer = true;
         m_title = Require<TitleScreen>("Title Screen");
         m_saves = Require<SaveLoadScreen>("Save Load Screen");
         m_settings = Require<SettingsScreen>("Settings Screen");
