@@ -1,0 +1,25 @@
+// Blends two straight-alpha stage textures, applies mask or wipe coverage and writes premultiplied color.
+// effect = (coverage progress, edge softness, cross-fade weight, coverage mode: 0 none, 1 mask texture, 2 linear wipe).
+// wipe = (uv.x factor, uv.y factor, constant term, unused).
+void Evaluate(
+    vec2 uv,
+    vec4 vertexColor,
+    vec4 effect,
+    vec4 wipe,
+    sampler2D s_stageTexture,
+    sampler2D s_stageSecondary,
+    sampler2D s_stageMask,
+    out vec4 color)
+{
+    vec4 primary = texture2D(s_stageTexture, uv);
+    vec4 secondary = texture2D(s_stageSecondary, uv);
+    vec4 blended = mix(primary, secondary, effect.z) * vertexColor;
+    float maskValue = texture2D(s_stageMask, uv).r;
+    float wipeValue = uv.x * wipe.x + uv.y * wipe.y + wipe.z;
+    float threshold = mix(maskValue, wipeValue, step(1.5, effect.w));
+    float softness = max(effect.y, 0.0001);
+    float coverage = clamp((effect.x * (1.0 + softness) - threshold) / softness, 0.0, 1.0);
+    coverage = mix(1.0, coverage, step(0.5, effect.w));
+    float alpha = blended.a * coverage;
+    color = vec4(blended.rgb * alpha, alpha);
+}

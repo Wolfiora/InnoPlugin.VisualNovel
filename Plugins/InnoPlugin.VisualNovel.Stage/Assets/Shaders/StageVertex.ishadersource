@@ -1,0 +1,20 @@
+// Transforms world-space stage quads and forwards the per-vertex transition parameters.
+void Evaluate(
+    vec3 a_position,
+    vec2 a_texcoord0,
+    vec4 a_color0,
+    vec4 a_texcoord1,
+    vec4 a_texcoord2,
+    mat4 viewProjection,
+    out vec4 position,
+    out vec2 uv,
+    out vec4 color,
+    out vec4 effect,
+    out vec4 wipe)
+{
+    position = mul(viewProjection, vec4(a_position, 1.0));
+    uv = a_texcoord0;
+    color = a_color0;
+    effect = a_texcoord1;
+    wipe = a_texcoord2;
+}
