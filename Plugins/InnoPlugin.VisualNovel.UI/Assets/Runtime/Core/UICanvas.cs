@@ -155,6 +155,18 @@ public sealed class UICanvas : GameBehavior
     public Color background { get; set; } = new(0.02f, 0.02f, 0.04f, 1f);
 
     /// <summary>
+    /// Gets or sets whether the canvas fills the output with <see cref="background"/> before the UI is drawn.
+    /// </summary>
+    /// <remarks>
+    /// The host accepts one renderer per output. Turn this off when another renderer, such as a stage camera,
+    /// draws the scene behind the UI.
+    /// </remarks>
+    [SerializableProperty]
+    [InspectorName("Draw Background")]
+    [Tooltip("Fill the Game View with the background color. Turn off when another renderer draws the scene.")]
+    public bool drawBackground { get; set; } = true;
+
+    /// <summary>
     /// Gets the number of times the document was rebuilt; it grows whenever layout, theme or content changes.
     /// </summary>
     public int revision { get; private set; }

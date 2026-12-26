@@ -73,7 +73,7 @@ internal sealed class UIBuildContext
     ) {
         float textSize = size > 0f ? size : theme.controlSize;
         Color fill = quiet ? new Color(theme.control.r, theme.control.g, theme.control.b, 0f) : theme.control;
-        Color text = enabled ? (quiet ? theme.textMuted : theme.text) : new Color(theme.textMuted.r, theme.textMuted.g, theme.textMuted.b, 0.45f);
+        Color text = enabled ? theme.text : new Color(theme.textMuted.r, theme.textMuted.g, theme.textMuted.b, 0.45f);
         string padding = alignment == UITextAlignment.Center
                          ? string.Empty
                          : $"padding-left:{UIMarkup.Length(theme.spacing * 1.4f)};padding-right:{UIMarkup.Length(theme.spacing * 1.4f)};";
@@ -123,7 +123,7 @@ internal sealed class UIBuildContext
         float actualRadius = radius < 0f ? theme.cornerRadius : radius;
         Color top = new(fill.r + (1f - fill.r) * 0.08f, fill.g + (1f - fill.g) * 0.08f, fill.b + (1f - fill.b) * 0.08f, fill.a);
         string result = fill.a <= 0f
-                        ? $"border-radius:{UIMarkup.Length(actualRadius)};"
+                        ? $"decorator:none;border-radius:{UIMarkup.Length(actualRadius)};"
                         : $"decorator:vertical-gradient({UIMarkup.Color(top)} {UIMarkup.Color(fill)});border-radius:{UIMarkup.Length(actualRadius)};";
         if (border && theme.borderWidth > 0f)
         {
@@ -147,10 +147,8 @@ internal sealed class UIBuildContext
         {
             result += "font-weight:bold;";
         }
-        if (lineHeight > 0f)
-        {
-            result += $"line-height:{UIMarkup.Length(lineHeight)};";
-        }
+        // Line height is inherited, so text nested in a tall control must state its own.
+        result += $"line-height:{UIMarkup.Length(lineHeight > 0f ? lineHeight : size * 1.35f)};";
         return result;
     }
 }

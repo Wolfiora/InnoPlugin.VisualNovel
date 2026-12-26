@@ -18,7 +18,7 @@ public sealed class UIGameViewportContributor : EditorViewportContributor
     public override bool CanContribute(EditorViewportContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return UIRenderModel.FindCanvas(context.content) is not null;
+        return UIRenderModel.FindCanvas(context.content) is { drawBackground: true };
     }
 
     /// <inheritdoc/>

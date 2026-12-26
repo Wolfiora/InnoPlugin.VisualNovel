@@ -105,9 +105,12 @@ public sealed class TitleScreen : UIElement
         if (drawBackdrop)
         {
             root.Add(context.Fill(UIBox.fill, new Color(theme.backdrop.r, theme.backdrop.g, theme.backdrop.b, 1f)));
-            UINode band = root.Add(context.Fill(new UIBox(UIAxis.Start(0f, 900f), UIAxis.Stretch()), theme.surface));
-            band.style = $"decorator:horizontal-gradient({UIMarkup.Color(theme.surface)} {UIMarkup.Color(new Color(theme.surface.r, theme.surface.g, theme.surface.b, 0f))});";
         }
+
+        // The band keeps the menu readable over any artwork behind it.
+        Color shade = drawBackdrop ? theme.surface : new Color(theme.backdrop.r, theme.backdrop.g, theme.backdrop.b, 0.82f);
+        UINode band = root.Add(context.Fill(new UIBox(UIAxis.Start(0f, 1100f), UIAxis.Stretch()), shade));
+        band.style = $"decorator:horizontal-gradient({UIMarkup.Color(shade)} {UIMarkup.Color(new Color(shade.r, shade.g, shade.b, 0f))});";
         root.Add(context.Fill(new UIBox(UIAxis.Start(140f, 96f), UIAxis.Start(196f, 6f)), theme.accent, 3f));
         root.Add(
             context.Text(

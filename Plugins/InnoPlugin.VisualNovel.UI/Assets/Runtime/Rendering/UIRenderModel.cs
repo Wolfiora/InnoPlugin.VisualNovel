@@ -29,7 +29,7 @@ public sealed class UIRenderModel : IRenderModel
     public bool CanRender(RenderOutputSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return FindCanvas(session.content) is not null;
+        return FindCanvas(session.content) is { drawBackground: true };
     }
 
     /// <inheritdoc/>
