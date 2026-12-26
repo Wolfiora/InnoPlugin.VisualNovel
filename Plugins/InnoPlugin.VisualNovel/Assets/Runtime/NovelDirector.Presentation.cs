@@ -135,6 +135,16 @@ public sealed partial class NovelDirector : INarrativePresenter
                 {
                     Replay(stage, entry);
                 }
+                // A restore that stops at a menu sends no dialogue request, so the box shows the last line read.
+                for (int index = executor.backlog.Count - 1; index >= 0; index--)
+                {
+                    NarrativeBacklogEntry line = executor.backlog[index];
+                    if (line.kind == NarrativeBacklogKind.Dialogue)
+                    {
+                        PresentDialogue(line.speaker ?? string.Empty, line.text ?? string.Empty);
+                        break;
+                    }
+                }
                 break;
             case NarrativeRequestKind.Scene:
                 stage.HideAllCharacters(ResolveTransition(request, StageTransition.none));

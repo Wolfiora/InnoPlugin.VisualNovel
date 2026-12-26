@@ -6,6 +6,9 @@
 **/Plugins/*.iplugin
 /Artifacts/
 
+# Source folders named Library inside plugin assets are authored code, not the Inno cache
+!/Plugins/*/Assets/**/Library/
+
 # Generated IDE projections
 **/*.csproj
 **/*.sln
