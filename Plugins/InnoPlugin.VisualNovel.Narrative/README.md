@@ -177,3 +177,19 @@ The same operations are asset commands of the story asset (`IAssetCommandProvide
 
 - Plugin scripts cannot declare Editor panels or actions, and cannot register a text document type for the built-in code editor. The script is therefore edited as cards on the asset page; `NarrativeScriptLanguage` supplies highlighting, diagnostics, completion and outline to the host wherever it accepts an authoring language.
 - The generic Graph editor is not exposed to plugin scripts; the narrative map is drawn with the asset page canvas.
+- The `Visual Novel Story` panel (`Window > Visual Novel Story`) opens, but the host does not bind it to a story selected in the File panel; it shows its hint only. Selecting the story shows the same page in the Inspector, which is the working surface today. Binding through a scene object that references the story is untested here.
+
+## Verification
+
+Checked against engine `master` on macOS (arm64):
+
+| Check | How | Result |
+| --- | --- | --- |
+| Script compilation | `scripting/diagnostics` in the plugin project and in a host project with the exported package installed | 0 diagnostics |
+| Tests | `test/run` with filter `Narrative`, in both projects | 6 of 6 passed |
+| Package export | `InnoEngine.Build plugin --tools-target macos-arm64` | `.iplugin` written |
+| Host project | Created a story from `Visual Novel/Story`, then `assets/invoke` `validate` and `run` for the four routes | scores 4 and 3 reach the good ending, 1 and 0 the normal ending |
+| CLI commands | All 20 story commands through `assets/commands` and `assets/invoke` | succeeded; edits appear in `editor/history` |
+| Editor GUI | Inspector page: all five tabs, command drawer edit, translation edit, debugger advance and choice, toolbar Undo, Cmd+S | worked as expected |
+
+Not verified: the `NarrativeScriptLanguage` adapter inside a host text document; multi-chapter stories in the GUI; Play Mode binding of the debugger model (owned by the umbrella plugin). The plugin has no Scene View or Game View output by design.
