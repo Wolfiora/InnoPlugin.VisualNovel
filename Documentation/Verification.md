@@ -31,6 +31,11 @@ Authoring through the Editor window
   writes its `Offset`; the toolbar Undo and Redo revert and reapply the drag.
 - Game View: previews the authored stage in Edit Mode and runs the story in Play Mode started from the toolbar.
 - Inspector: Stage component pages show and edit their properties.
+- Inspector: the Novel Director, Novel Background, Novel Actor, Novel Portrait and Novel Sound pages list project
+  assets in drop-down pickers and show a thumbnail of the picked texture.
+- The [Getting started](GettingStarted.md) walkthrough: from an empty project, a story asset, a scene, the director
+  and the name objects were created with mouse and keyboard only, then played in Play Mode to the good ending. That
+  project was exported and the exported application opened on its title screen.
 
 Runtime (Play Mode and exported player)
 

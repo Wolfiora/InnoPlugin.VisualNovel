@@ -15,8 +15,10 @@ Narrative, Stage and UI do not know each other and can each be used alone. No pl
 
 ## Quick start
 
+The step-by-step guide with screenshots is [Getting started](Documentation/GettingStarted.md).
+
 1. Build the packages (see [Development](Documentation/Development.md)) and copy `innoplugin.visualnovel.iplugin` into your project's `Plugins/` folder.
-2. Create a **Visual Novel Story** asset and write the script in the story workspace.
+2. Right-click in the File panel, choose **Visual Novel > Story**, and write the script in the story workspace.
 3. Add a GameObject with a **Novel Director** and set **Story Path** to the story.
 4. Add child GameObjects with **Novel Background**, **Novel Actor**, **Novel Portrait** and **Novel Sound** to name the textures, characters and clips the script refers to.
 5. Arrange the stage in the Scene View, preview it in the Game View, and enter Play Mode to play.
