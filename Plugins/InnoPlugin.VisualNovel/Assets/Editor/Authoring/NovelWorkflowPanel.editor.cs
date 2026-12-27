@@ -21,7 +21,7 @@ public sealed class NovelWorkflowPanel : IAuthoringPanel
         "Visual Novel",
         false,
         [
-            "1. Create a Story asset (Assets > Create > Visual Novel Story) and write the script in the story "
+            "1. Create a Story asset (right-click in the File panel > Visual Novel > Story) and write the script in the story "
             + "workspace.",
             "2. Add a GameObject with a Novel Director and set Story Path to the story asset.",
             "3. Add child GameObjects with Novel Background, Novel Actor, Novel Portrait and Novel Sound to name the "
