@@ -1,30 +1,74 @@
 # InnoPlugin.VisualNovel
 
-主插件。把子插件组合成完整的视觉小说玩法与制作体验，是普通用户唯一需要安装的包。
+The umbrella plugin. It composes Narrative, Stage and UI into a complete visual novel runtime and is the only package most projects install.
 
-| 项 | 值 |
+| Item | Value |
 | --- | --- |
 | pluginId | `innoplugin.visualnovel` |
 | displayName | `InnoPlugin.VisualNovel` |
-| 依赖 | `innoplugin.visualnovel.narrative`、`innoplugin.visualnovel.stage`、`innoplugin.visualnovel.ui` |
+| Dependencies | `innoplugin.visualnovel.narrative`, `innoplugin.visualnovel.stage`, `innoplugin.visualnovel.ui` |
+| Runtime namespace | `InnoPlugin.VisualNovel` |
+| Editor namespace | `InnoPlugin.VisualNovel.Editor` |
 
-## 负责
+## Components
 
-- `NovelDirectorSystem : GameSystem`：挂在普通 Scene 上，驱动剧情执行、变量、存读档、回想与自动/快进等 VN 规则。
-- 把叙事指令翻译成对原生 GameObject/组件的操作：角色立绘、背景、镜头（Stage）、对话框与选项（UI）。
-- VN 专用的组件预设与场景模板（标准 VN 场景 = 普通 Scene + Director 系统 + Stage/UI 对象）。
-- 编辑器：剧本编辑、叙事地图、时间线、运行调试器等 EditorPanel；Play Mode 下从任意节点预览；Game View 中的 VN 调试叠加。
+| Component | Purpose |
+| --- | --- |
+| `NovelDirector` | Plays a story: runs the executor, presents requests on the stage and interface, owns audio, title flow, auto and skip modes, rollback, save and load |
+| `NovelBackground` | Names a texture for `scene <name>` |
+| `NovelActor` | Names a character for `show <name>` and dialogue; holds display name and default expression |
+| `NovelPortrait` | Names one expression texture of the parent actor |
+| `NovelSound` | Names an audio clip for `play music|ambience|sound|voice <name>` |
 
-## 不负责
+A library component without a script name uses its GameObject's name.
 
-- 通用叙事图与执行器（Narrative）、2D 舞台渲染（Stage）、UI 控件与布局（UI）本身。
-- Scene View / Game View、Inspector、Hierarchy、Undo、资产数据库、序列化：全部使用宿主。
-- 任何外部功能插件（Rendering2D、Canvas 等）。
+## NovelDirector
 
-## 目录
+| Property | Purpose |
+| --- | --- |
+| Story Path | Project path of the story asset |
+| Start Label | Label to start from; empty starts at the top |
+| Play On Start | Starts when the scene starts |
+| Show Title Screen | Shows the title screen before the story |
+| Title, Subtitle, Title Background, Title Music | Title screen content |
+
+| Method | Purpose |
+| --- | --- |
+| `ShowTitle()`, `StartStory(label)` | Title and story entry |
+| `Advance()`, `Choose(index)`, `Rollback()` | Story control |
+| `Save(slot)`, `Load(slot)` | Twelve save slots through host storage |
+| `autoMode`, `skipMode` | Reading modes |
+| `phase`, `executor`, `audio`, `profile` | State for other scripts |
+
+## Script commands
+
+The director adds these commands to the narrative language:
+
+```text
+@shake strength=0.25 duration=0.4
+@zoom scale=1.15 duration=0.8
+@camera_reset duration=0.6
+@notify text="Saved"
+```
+
+## Editor
+
+- **Visual Novel** panel: the authoring steps in order.
+- `visual-novel/catalog` query: component type IDs, script commands and steps for command-line clients.
+
+## Not owned here
+
+- The general narrative language and executor (Narrative), 2D stage rendering (Stage) and interface widgets (UI).
+- Scene View, Game View, Inspector, Hierarchy, Undo, the asset database and serialization: all belong to the host.
+
+## Layout
 
 ```text
 Assets/
-├── Runtime/   Director 系统、VN 组件、存档与指令绑定
-└── Editor/    剧本 / 叙事地图 / 时间线 / 调试器面板与视口 contributor
+├── Runtime/
+│   ├── NovelDirector*.cs   Lifecycle, presentation of requests, interface wiring
+│   ├── Library/            Name library components
+│   ├── Audio/              Channel mixer with fades
+│   └── Saving/             Save, profile and storage
+└── Editor/                 Workflow panel and catalog query
 ```

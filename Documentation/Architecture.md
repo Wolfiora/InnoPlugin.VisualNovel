@@ -1,35 +1,34 @@
-# 架构
+# Architecture
 
-本文描述 `InnoPlugin.VisualNovel.*` 插件集合的结构决定。当前只有骨架，下面的“负责”均为规划，尚未实现。
+This document records the structural decisions of the `InnoPlugin.VisualNovel.*` plugin suite.
 
-## 1. 基本原则
+## 1. Principles
 
-- **纯插件**：不修改 InnoEngine 源码，只使用引擎正式脚本 API（Runtime / Editor / Authoring scope）与正式扩展点。
-- **不依赖外部功能插件**：不使用 Rendering2D、Canvas 等；VN 需要的 2D 舞台与 UI 由本仓库的通用子插件提供。
-- **原生对象模型**：一切运行时内容都是普通 Scene 中的 GameObject、组件与 GameSystem，不建立平行的场景、对象、渲染或 UI 框架。
-- **宿主拥有工作台**：Scene View、Game View、Hierarchy、Inspector、Play Mode、Editor History、Assets、Serialization 都由引擎拥有；插件只提供 contributor、面板、检查器、导入器等扩展。
+- **Pure plugin.** InnoEngine source is never modified. Only the engine's formal script API (Runtime, Editor and Authoring scope) and formal extension points are used.
+- **No feature-plugin dependencies.** Rendering2D, Canvas and similar plugins are not used. The 2D stage and the interface a visual novel needs are provided by general child plugins in this repository.
+- **Native object model.** All runtime content is ordinary GameObjects, components and GameSystems in an ordinary Scene. There is no parallel scene, object, rendering or interface framework.
+- **The host owns the workbench.** Scene View, Game View, Hierarchy, Inspector, Play Mode, Editor History, Assets and Serialization belong to the engine. Plugins contribute viewport contributors, gizmos, panels, inspectors, importers and authoring actions.
+- **Scene View edits, Game View previews.** Objects are selected, moved and resized in the Scene View with gizmo handles. The Game View shows the result and the running game.
 
-## 2. 为什么拆成子插件
+## 2. Why child plugins
 
-| 理由 | 结果 |
+| Reason | Result |
 | --- | --- |
-| 叙事、舞台、UI 是三种互不相关的通用能力，其他游戏也会单独需要 | 各自成为无依赖的子插件，可单独导出 |
-| 禁止依赖 Rendering2D / Canvas，但又不能把渲染和 UI 写成 VN 私有框架 | Stage 与 UI 作为“通用 2D 舞台 / 通用 UI”存在，VN 只是它们的一个使用方 |
-| VN 规则（Director、存档、对话框预设）只对 VN 有意义 | 集中在主插件，组合三个子插件 |
-| 引擎按 manifest 依赖校验跨插件程序集引用 | 依赖方向在包层面被引擎强制，不需要额外校验工具 |
+| Narrative, stage and interface are three unrelated general capabilities that other games need separately | Each is a dependency-free child plugin that exports alone |
+| Rendering2D and Canvas are forbidden, yet rendering and interface must not become private visual-novel frameworks | Stage and UI exist as a general 2D stage and a general interface kit; the visual novel is one consumer |
+| Director rules, saving and screen wiring only make sense for a visual novel | They live in the umbrella plugin, which composes the three children |
+| The engine validates cross-plugin assembly references against the package manifest | The dependency direction is enforced by the engine at the package level |
 
-暂不拆分的候选（需要时再按同样规则新增）：音频通道（BGM / SE / Voice 混音）、本地化、存档槽。当前它们属于主插件。
+## 3. Plugins and boundaries
 
-## 3. 插件与边界
-
-| 插件 | 负责 | 不负责 |
+| Plugin | Owns | Does not own |
 | --- | --- | --- |
-| `InnoPlugin.VisualNovel` | `NovelDirectorSystem : GameSystem`、VN 规则、存读档、对话框/选项等预设、剧本/叙事地图/时间线/调试器面板 | 通用叙事、渲染、UI 控件本身 |
-| `InnoPlugin.VisualNovel.Narrative` | 基于引擎 Graph 的叙事图（唯一控制流权威）、剧本编译、无画面执行器、图编辑器与导入器 | 任何呈现 |
-| `InnoPlugin.VisualNovel.Stage` | 舞台组件（图层、精灵、背景、镜头、过渡）、`IRenderModel`、Scene View gizmo 与选取 | 剧情、UI、视口本身 |
-| `InnoPlugin.VisualNovel.UI` | UI 组件（面板、文本、按钮、布局）、富文本/逐字显示、焦点导航、中立视图内容发布 | VN 规则、平台窗口/IME 等能力 |
+| `InnoPlugin.VisualNovel` | `NovelDirector`, the name library components, audio mixing, save slots and profile, wiring of title, dialogue, choice, backlog, save/load and settings screens, director script commands, the workflow panel and catalog query | General narrative, rendering or interface widgets |
+| `InnoPlugin.VisualNovel.Narrative` | Script language, compiler and diagnostics, headless executor, variables, snapshots, localization tables, voice bindings, the story asset, story workspace, narrative map and debugger | Any presentation |
+| `InnoPlugin.VisualNovel.Stage` | Stage components (camera, background, layer, sprite, character, video), character asset, transitions, its own render model and shaders, Scene View gizmos and picking, Game View contribution | Story, interface, the viewports themselves |
+| `InnoPlugin.VisualNovel.UI` | Canvas, widgets, layout, rich text and typewriter, focus and navigation, themes, preset screens, Scene View layout gizmos | Visual-novel rules, platform window or IME capabilities |
 
-## 4. 依赖方向
+## 4. Dependency direction
 
 ```text
                  InnoPlugin.VisualNovel
@@ -38,56 +37,57 @@
    .Narrative          .Stage           .UI
               \            |            /
                v           v           v
-          InnoEngine 正式脚本 API 与扩展点
+        InnoEngine formal script API and extension points
 ```
 
-- 子插件之间互不依赖。UI 与 Stage 的协作通过引擎中立契约完成：UI 发布视图内容（`IViewContentSource` 一类契约），Stage 的渲染模型按宿主 `RenderOutputSession` 统一绘制。任何一方换成其他实现都不影响另一方。
-- Runtime 程序集不得引用 Editor 程序集（引擎强制）。
-- 依赖唯一声明在 `Tools/Plugins.psd1`，构建时作为 `--dependencies` 交给引擎导出器写入 `Plugin.inno`。
+- Child plugins never depend on each other. The director is the only place where narrative requests become stage and interface calls.
+- Runtime assemblies never reference Editor assemblies (enforced by the engine).
+- Dependencies are declared once in `Tools/Plugins.psd1` and passed to the engine exporter as `--dependencies`, which writes them into the package manifest. The umbrella package embeds the three child packages.
 
-## 5. 要求一：不改源码、纯插件、不妥协
+## 5. Runtime flow
 
-- 每个插件都是标准 Inno 源码工程：`Settings.Project.inno`（projectId = pluginId）+ 唯一内容根 `Assets/`。`Plugin.inno` manifest 由引擎导出器生成，只含源码与资源，没有预编译二进制。
-- 代码只走正式脚本 API；扩展编辑器只用 `EditorPanel`、`EditorModule`、`EditorViewportContributor`、`InspectionDrawer`、`AssetImporter`、Graph editor 等正式扩展点。
-- 引擎缺的通用能力记在第 9 节，作为引擎改进提出，而不是在插件里私建替代品。这是“不妥协”的含义：插件里不出现会和引擎未来能力冲突的旁路。
+1. `NovelDirector` (a `GameBehavior` on an ordinary GameObject) loads the story named by **Story Path** and creates a `NarrativeExecutor`.
+2. The executor runs headless and emits `NarrativeRequest` values: scene, show, hide, say, menu, audio, wait, extension commands and restore.
+3. The director resolves script names through the library components in the scene (`NovelBackground`, `NovelActor`, `NovelPortrait`, `NovelSound`) and forwards each request to `StageSystem`, the UI screens or `NovelAudioMixer`.
+4. Player input reaches the UI canvas; screens raise events that the director turns into `Advance`, `Choose`, `Rollback`, `Save` and `Load`.
+5. A save stores the executor snapshot as bytes through host `Storage`. A load restores the executor and rebuilds the stage from the executor's stage entries without transitions.
 
-## 6. 要求二：融合已有 Scene / Game 面板
+Stage draws the Game View background and characters; the UI canvas draws on top with its own background disabled, so the two plugins never compete for the same output.
 
-- **Scene View**：舞台与 UI 对象就是 Scene 里的 GameObject，天然出现在 Hierarchy、Inspector 与 Scene View 中。Stage / UI 只通过 `EditorViewportContributor` 增加 gizmo、选取与布局辅助，不创建第二个视口。
-- **Game View / Play Mode**：进入 Play Mode 后，`NovelDirectorSystem` 在宿主 Game View 中驱动真实游戏画面，得到类似 LetsGal Studio 的“所见即所得”演示；调试器面板只读取 Director 状态并提供跳转。
-- **VN 专用面板**：剧本、叙事地图、时间线、调试器做成 `EditorPanel`，与 Scene/Game View 并列停靠，编辑通过引擎 History 撤销。
+## 6. Editor integration
 
-## 7. 要求三：结合 Scene / Object 体系，与其他插件共存
+- **Scene View.** Stage and UI objects are GameObjects, so they appear in Hierarchy, Inspector and Scene View. Stage and UI add gizmos, picking and layout handles through viewport contributors; no second viewport exists.
+- **Game View and Play Mode.** The host Game View shows the composed stage and interface. Play Mode runs the real game.
+- **Story workspace.** The story asset opens in an asset editor with script cards, narrative map, variables, localization review and debugger. Edits go through the host asset command pipeline and History.
+- **Command-line parity.** Each plugin publishes a catalog text query. Story edits are asset commands, and scene edits are host scene and inspector actions, so pointer and command-line authoring share one path.
 
-- 一个 VN 场景 = 普通 Scene + 挂载的 `NovelDirectorSystem` + 普通 GameObject（角色、背景、镜头、对话框）。Director 只拥有剧情状态、变量与存档，场景对象仍归 Scene。
-- 叙事指令被翻译为对组件的普通操作（显示立绘 = 改 Stage 组件属性；显示台词 = 改 UI 文本组件），因此任何插件提供的组件都能被剧情驱动，剧情也能出现在任意游戏场景中。
-- 同一 Scene 可以同时挂载其他插件的 GameSystem（例如战斗、地图探索），彼此通过场景对象与引擎事件协作；VN 不独占场景、相机或输入。
-- 子插件不感知 VN：别的游戏可以只装 Stage 或 UI。
+## 7. Coexistence with other plugins
 
-## 8. 插件内部结构
+- A visual-novel scene is an ordinary Scene with a director object and ordinary GameObjects. The director owns story state, variables and saves; scene objects still belong to the Scene.
+- Other GameSystems (battle, exploration) can live in the same Scene. The suite does not claim the scene, camera or input exclusively.
+- Child plugins are unaware of the visual novel: another game can install only Stage or only UI.
+
+## 8. Plugin layout
 
 ```text
 Plugins/<Name>/
-├── Settings.Project.inno   工程身份
-├── README.md               职责与边界
+├── Settings.Project.inno   Project identity
+├── README.md               Responsibility, API and boundaries
 └── Assets/
-    ├── Runtime/            Runtime 程序集：组件、GameSystem、数据；Authoring 注解也放这里
-    └── Editor/             Editor 程序集：面板、模块、视口 contributor、检查器、导入器
+    ├── Runtime/            Components, GameSystems and data; Authoring annotations also live here
+    └── Editor/             Panels, viewport contributors, gizmos, inspectors, importers, authoring queries
 ```
 
-- 引擎程序集 scope 只有 Runtime 与 Editor；Authoring 是脚本 API 的编译期注解 scope，写在 Runtime 代码中，播放器编译时自动擦除，因此不设单独目录。
-- 程序集名规划为 `<Name>`（Runtime）与 `<Name>.Editor`，命名空间与之一致，在写入第一份代码时由 Editor 创建程序集定义。
+Editor sources use the `.editor.cs` suffix and tests use `.test.cs`, which the engine assigns to the plugin's Editor and test assemblies.
 
-## 9. 引擎缺口（不在 VN 内绕路）
+## 9. Engine gaps
 
-| 缺口 | 影响 | VN 侧做法 |
+These are general engine capabilities. They are recorded here rather than worked around.
+
+| Gap | Effect | What the suite does |
 | --- | --- | --- |
-| 运行时序列化根入口（存档） | 存读档 | 等待引擎 API；只设计存档数据边界 |
-| UI 值回读与布局矩形查询 | UI 控件、对话框排版 | 以引擎文本/渲染契约为准，缺失处记录 |
-| 窗口模式（全屏/窗口切换） | 设置界面 | 记录，不调用平台层 |
-| IME 输入 | 玩家命名等文本输入 | 记录 |
-| 手柄输入 | UI 导航 | 先支持鼠标、键盘 |
-| 剪贴板 | 编辑器/游戏内文本复制 | 记录 |
-| 视频播放 | OP/ED、过场 | 记录 |
-
-缺口清单随引擎演进更新；引擎提供能力后，对应插件直接改用。
+| Script-defined asset types cannot be referenced from serialized scene properties (mismatched stable type identity) | A scene cannot hold a direct reference to a story asset | `NovelDirector.storyPath` names the story by project path and loads it at start |
+| A script-defined class nested in a serialized save needs an explicit converter | The narrative snapshot cannot be a typed field of the save | The snapshot is stored as encoded bytes |
+| Editor Play Mode storage is transient | Saves do not survive leaving Play Mode in the Editor | Documented; exported games use persistent storage |
+| Plugin packages carry source and assets only, no prebuilt native libraries | A native FFmpeg decoder cannot ship in a package | Stage video plays frame sheets; native video decoding is unsupported |
+| Window mode switching, IME input, gamepad input, clipboard | Settings screen, text entry, navigation | Pointer and keyboard are supported; the rest is not implemented |

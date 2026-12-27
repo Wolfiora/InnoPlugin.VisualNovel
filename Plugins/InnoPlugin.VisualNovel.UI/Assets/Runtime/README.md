@@ -1,7 +1,12 @@
 # Runtime
 
-`InnoPlugin.VisualNovel.UI` 的运行时代码与资源。这里的代码同时进入游戏和编辑器编译，只能使用 Runtime 与 Authoring scope 的脚本 API。
+Runtime code of `InnoPlugin.VisualNovel.UI`. Everything here ships in exported players.
 
-- 命名空间以 `InnoPlugin.VisualNovel.UI` 开头，按功能子目录继续细分。
-- Authoring 标注（检查器、序列化提示等编译期注解）也写在这里；播放器编译会自动擦除。
-- 不得引用本插件或其他插件的 Editor 程序集。
+- `Core/` canvas, element base, retained node tree, events.
+- `Theme/` theme asset and built-in themes.
+- `Text/` rich text parser and typewriter.
+- `Widgets/` panel, image, label, button, toggle, slider, list.
+- `Screens/` preset screens: dialogue box, choice menu, title, save/load, backlog, settings, gallery, confirm, toast, loading.
+- `Documents/` the UI document, its stylesheet and the bundled fonts.
+
+Runtime code never references Editor assemblies other than inspector annotations.
